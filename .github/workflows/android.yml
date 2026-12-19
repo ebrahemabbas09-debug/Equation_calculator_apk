@@ -35,7 +35,26 @@ jobs:
           if [ -f "$BASE_DIR/build.gradle" ] && [ ! -f "$BASE_DIR/app/build.gradle" ]; then
             mv "$BASE_DIR/build.gradle" "$BASE_DIR/app/build.gradle"
           fi
-          echo "include ':app'" > "$BASE_DIR/settings.gradle"
+
+          cat << 'EOF' > "$BASE_DIR/settings.gradle"
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "EquationCalculator"
+          include ':app'
+          EOF
+
           echo "BASE_DIR=$BASE_DIR" >> "$GITHUB_ENV"
 
       - name: Build debug APK
