@@ -20,7 +20,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-          
+
       - name: Prepare Android layout
         run: |
           BASE_DIR="."
@@ -41,43 +41,19 @@ jobs:
           [ -z "$ICON_SRC" ] && [ -f "$BASE_DIR/icon-512.png" ] && ICON_SRC="$BASE_DIR/icon-512.png"
 
           if [ -n "$ICON_SRC" ]; then
-            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-              mkdir -p "$BASE_DIR/app/src/main/res/mipmap-$d"
-              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/ic_launcher.png"
-              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/ic_launcher_round.png"
-            done
-          fi
-
-          cat << 'EOF' > "$BASE_DIR/settings.gradle"
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "EquationCalculator"
-          include ':app'
-          EOF
-
-          echo "BASE_DIR=$BASE_DIR" >> "$GITHUB_ENV"
-                    ICON_SRC=""
-          [ -f "$BASE_DIR/icon-512 (1).png" ] && ICON_SRC="$BASE_DIR/icon-512 (1).png"
-          [ -z "$ICON_SRC" ] && [ -f "$BASE_DIR/icon-512.png" ] && ICON_SRC="$BASE_DIR/icon-512.png"
-
-          if [ -n "$ICON_SRC" ]; then
             rm -rf "$BASE_DIR/app/src/main/res/mipmap-anydpi"*
+
+            ICON_NAME=$(grep -oE 'android:icon="@mipmap/[^"]+"' "$BASE_DIR/app/src/main/AndroidManifest.xml" | sed -E 's/.*@mipmap\/([^"]+).*/\1/' | head -n1)
+            ROUND_NAME=$(grep -oE 'android:roundIcon="@mipmap/[^"]+"' "$BASE_DIR/app/src/main/AndroidManifest.xml" | sed -E 's/.*@mipmap\/([^"]+).*/\1/' | head -n1)
+            [ -z "$ICON_NAME" ] && ICON_NAME="ic_launcher"
+            [ -z "$ROUND_NAME" ] && ROUND_NAME="ic_launcher_round"
+
             for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
               mkdir -p "$BASE_DIR/app/src/main/res/mipmap-$d"
               cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/ic_launcher.png"
               cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/ic_launcher_round.png"
+              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/${ICON_NAME}.png"
+              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/${ROUND_NAME}.png"
             done
           fi
           
