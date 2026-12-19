@@ -68,6 +68,19 @@ jobs:
           EOF
 
           echo "BASE_DIR=$BASE_DIR" >> "$GITHUB_ENV"
+                    ICON_SRC=""
+          [ -f "$BASE_DIR/icon-512 (1).png" ] && ICON_SRC="$BASE_DIR/icon-512 (1).png"
+          [ -z "$ICON_SRC" ] && [ -f "$BASE_DIR/icon-512.png" ] && ICON_SRC="$BASE_DIR/icon-512.png"
+
+          if [ -n "$ICON_SRC" ]; then
+            rm -rf "$BASE_DIR/app/src/main/res/mipmap-anydpi"*
+            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+              mkdir -p "$BASE_DIR/app/src/main/res/mipmap-$d"
+              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/ic_launcher.png"
+              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/ic_launcher_round.png"
+            done
+          fi
+          
           
       - name: Build debug APK
         working-directory: ${{ env.BASE_DIR }}
