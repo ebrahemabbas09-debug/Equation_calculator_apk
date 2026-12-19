@@ -5,22 +5,83 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-    - name: set up JDK 11
-      uses: actions/setup-java@v4
-      with:
-        java-version: '11'
-        distribution: 'temurin'
-        cache: gradle
+      - uses: actions/checkout@v4
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
-    - name: Build with Gradle
-      run: ./gradlew build
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare project layout
+        run: |
+          mkdir -p app/src/main/assets app/src/main/java/com/equationcalc/app
+          if [ -f index.html ] && [ ! -f app/src/main/assets/index.html ]; then
+            cp index.html app/src/main/assets/index.html
+          fi
+          if [ -f AndroidManifest.xml ] && [ ! -f app/src/main/AndroidManifest.xml ]; then
+            cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          fi
+          if [ -f MainActivity.java ] && [ ! -f app/src/main/java/com/equationcalc/app/MainActivity.java ]; then
+            cp MainActivity.java app/src/main/java/com/equationcalc/app/MainActivity.java
+          fi
+          if [ ! -f settings.gradle ]; then
+            printf "rootProject.name = 'EquationCalculator'\ninclude ':app'\n" > settings.gradle
+          fi
+          if [ ! -f app/build.gradle ]; then
+            cat << 'EOF' > app/build.gradle
+            plugins {
+                id 'com.android.application'
+            }
+            android {
+                namespace 'com.equationcalc.app'
+                compileSdk 34
+                defaultConfig {
+                    applicationId "com.equationcalc.app"
+                    minSdk 21
+                    targetSdk 34
+                    versionCode 1
+                    versionName "1.0"
+                }
+                buildTypes {
+                    release {
+                        minifyEnabled false
+                    }
+                }
+                compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_17
+                    targetCompatibility JavaVersion.VERSION_17
+                }
+            }
+            EOF
+          fi
+
+      - name: Build Debug APK
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EquationCalculator-debug-apk
+          path: "**/*.apk"
+          
