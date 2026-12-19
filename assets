@@ -1,1 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>حاسبة المعادلات</title>
+<meta name="claude:search" content="حاسبة رياضية تحل المعادلات وتطلّع قيمة x، وتبسّط الجذور مثل √32 = 4√2، وتعرض الكسور ككسور بدون فواصل طويلة. أزرار زجاجية شفافة بأسلوب iOS (Liquid Glass) مع ثيمات ألوان: أسود، أبيض، سماوي، بنفسجي، نعناعي، وردي. شبيهة بآلة حاسبة جبر وحلّال معادلات.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--b1:#eef2f7;--b2:#d5dfec;--c1:#9ec5ff;--c2:#ffc6e0;--c3:#bdf5d0;--ink:#101418;--mut:#5b6672;--glass:rgba(255,255,255,.42);--glass2:rgba(255,255,255,.72);--gb:rgba(255,255,255,.75);--op:rgba(255,255,255,.62);--ac:#0a84ff;--oa:#fff;--sh:rgba(40,60,90,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[data-t=black]{--b1:#06070a;--b2:#151823;--c1:#3b2bff;--c2:#00a2ff;--c3:#ff2d75;--ink:#f5f6f8;--mut:#9aa3b2;--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.24);--gb:rgba(255,255,255,.2);--op:rgba(255,255,255,.17);--sh:rgba(0,0,0,.5)}
+[data-t=sky]{--b1:#cdeeff;--b2:#7cc4f4;--c1:#fff;--c2:#3f9bff;--c3:#9ff3ff;--ink:#07283f;--mut:#2f5f80;--ac:#0071d6}
+[data-t=purple],[data-t=mint]{--ink:#fff;--mut:#d6ddf0;--glass:rgba(255,255,255,.14);--glass2:rgba(255,255,255,.32);--gb:rgba(255,255,255,.28);--op:rgba(255,255,255,.24);--sh:rgba(0,0,30,.4)}
+[data-t=purple]{--b1:#2a1360;--b2:#5a2a9c;--c1:#ff63d3;--c2:#6a5cff;--c3:#00d0ff;--ac:#ff63d3;--oa:#2a1360}
+[data-t=mint]{--b1:#0d3a31;--b2:#1d7a5d;--c1:#7dffc3;--c2:#00c2ff;--c3:#eaff7a;--ac:#7dffc3;--oa:#06291f}
+[data-t=rose]{--b1:#ffe0d2;--b2:#ff9cb5;--c1:#fff0a6;--c2:#ff6f91;--c3:#b79bff;--ink:#3a0f1f;--mut:#8a4560;--ac:#e0245e}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,"SF Pro Display","Segoe UI",Tahoma,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--b1),var(--b2));overflow:hidden;position:relative;transition:background .4s}
+.bl{position:fixed;pointer-events:none;border-radius:50%;filter:blur(55px);opacity:.75}
+.bl:nth-child(1){width:60vmin;height:60vmin;background:var(--c1);top:-8%;left:-10%}
+.bl:nth-child(2){width:55vmin;height:55vmin;background:var(--c2);top:35%;right:-15%;animation-delay:-5s}
+.bl:nth-child(3){width:50vmin;height:50vmin;background:var(--c3);bottom:-10%;left:15%;animation-delay:-9s}
+@keyframes fl{to{transform:translate(8vmin,-6vmin) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.bl{animation:none}}
+.app{position:relative;z-index:1;height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:10px 14px 12px;box-sizing:border-box}
+.g{background:var(--glass);border:1px solid var(--gb);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.06),0 8px 24px var(--sh)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+@media(max-width:380px){.sw{gap:5px}.sw button{width:22px;height:22px}.bd2{padding:3px 8px;font-size:12px}}
+h1{font-size:19px;margin:0;font-weight:700}
+.tl{display:flex;align-items:center;gap:8px}
+.sw{display:flex;gap:7px}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--gb);padding:0;cursor:pointer;box-shadow:0 2px 6px var(--sh)}
+.sw button.on{outline:2px solid var(--ac);outline-offset:2px}
 
+.d{border-radius:28px;padding:12px 16px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#in{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font-size:30px;font-family:inherit;outline:none;direction:ltr;text-align:left;padding:4px 0 8px;border-bottom:1px solid var(--gb)}
+#in::placeholder{color:var(--mut);opacity:.7}
+.ch{display:flex;gap:6px;flex-wrap:wrap;direction:ltr}
+.ch button{border-radius:14px;padding:4px 10px;font-size:14px;color:var(--ink);cursor:pointer}
+#res{flex:1;overflow:auto;direction:ltr;text-align:left;font-size:30px;line-height:1.5}
+.r{padding:2px 0}
+.st{font-size:15px;color:var(--mut)}
+.err{font-size:16px;color:var(--mut);direction:rtl;text-align:right;line-height:1.7}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;font-size:.88em;line-height:1.15}
+.fr>span{padding:0 .25em}
+.fr>span:first-child{border-bottom:2px solid currentColor}
+.tb{display:grid;gap:7px;direction:ltr;padding:7px;border-radius:24px;background:var(--glass);border:1px solid var(--gb)}
+.fnp{grid-template-columns:repeat(7,1fr);gap:6px}
+.row2{display:grid;grid-template-columns:3fr 1fr;gap:8px;direction:ltr}
+.nump{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+.opp{grid-template-columns:1fr;grid-auto-rows:1fr;background:var(--op)}
+.botp{grid-template-columns:1fr 1.3fr}
+.nump .k,.opp .k{height:auto;min-height:38px;font-size:26px}
+.botp .k{height:clamp(44px,6.4vh,56px)}
+.k.ex{background:linear-gradient(135deg,#ffb340,#ff5e62);color:#fff;font-size:17px;font-weight:700;border-color:transparent}
+body.ex .k.ex{filter:brightness(1.12);box-shadow:0 0 0 3px rgba(255,160,64,.5)}
+.mth{direction:ltr;text-align:left;font-size:21px;margin:2px 0 8px}
+:root{--bd:rgba(0,0,0,.14)}
+[data-t=black],[data-t=purple],[data-t=mint]{--bd:var(--gb)}
+[data-t=sky]{--bd:rgba(0,70,120,.32)}
+[data-t=rose]{--bd:rgba(150,40,80,.32)}
+.k,.tb{border-color:var(--bd)}
+.fnp .k{background:var(--op);font-weight:600}
+[data-t=black] .fnp .k,[data-t=purple] .fnp .k,[data-t=mint] .fnp .k{color:#fff;background:rgba(255,255,255,.2)}
+.k.sys{color:var(--ac);font-size:20px;font-weight:700;border-color:var(--ac)}
+.tip{font-size:12px;color:var(--mut);direction:rtl;text-align:right;line-height:1.5}
+.bar{display:flex;gap:6px;align-items:center}
+.bd2{border-radius:12px;padding:4px 10px;font-size:13px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer;background:var(--op);border:1px solid var(--bd)}
+.bd2.on{background:var(--ac);color:var(--oa)}
+.sp{display:flex;gap:8px;align-items:flex-start}
+.sp>div{flex:1;min-width:0}
+.no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--op);text-align:center;font-size:13px;line-height:22px;margin-top:3px}
+.hist{display:none;overflow:auto;flex:1;direction:rtl}
+body.hs .hist{display:block}
+body.hs #res{display:none}
+.hi{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--bd);cursor:pointer}
+.hi .q{flex:1;direction:ltr;text-align:left;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi .fv{font-size:22px;background:none;border:0;cursor:pointer;color:var(--ac)}
+.d{min-height:150px}
+.app{overflow-y:auto}
+@media(max-height:720px){.fnp .k{height:30px}.botp .k{height:42px}.nump .k,.opp .k{min-height:34px;font-size:22px}}
+.k{border:1px solid var(--gb);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 10px var(--sh);touch-action:manipulation;position:relative;overflow:hidden;height:clamp(38px,6.1vh,56px);border-radius:22px;font-size:24px;font-family:inherit;color:var(--ink);cursor:pointer;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.3,1.6,.5,1),background .1s;background:var(--glass)}
+.k.sm{font-size:14px;font-weight:600}
+
+.fnp .k{height:clamp(30px,4.6vh,38px);font-size:14px;border-radius:14px}
+.fnp .k.vx{font-size:20px}
+.k.wide{grid-column:span 2}
+.exp{display:none;margin-top:10px;padding-top:8px;border-top:1px solid var(--gb);font-size:16px;line-height:1.8;direction:rtl;text-align:right}
+body.ex .exp{display:block}
+.sp{margin:3px 0}
+sup{font-size:.6em}
+.k.vx,.mx{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+.k.vx{font-size:30px;font-weight:400}
+.rp{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 65%);transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.r,.st{animation:up .3s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.k.op{background:var(--op);font-size:22px}
+.k.go{background:var(--ac);color:var(--oa);font-size:20px;font-weight:700;border-color:transparent}
+.k:active,.ch button:active{transform:scale(.86);background:var(--glass2);transition:transform .07s,background .07s}
+.k:active{box-shadow:inset 0 0 20px rgba(255,255,255,.5),0 2px 8px var(--sh)}
+.k.go:active{background:var(--ac);filter:brightness(1.12)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style></head>
+<body><div class="bl"></div><div class="bl"></div><div class="bl"></div>
+<div class="app">
+<header><div class="bar"><button class="bd2" id="hb">السجل</button><button class="bd2" id="dm">راديان Rad</button><button class="bd2" id="fm2">كسر</button></div><div class="sw" role="group" aria-label="الألوان"></div></header>
+<section class="d g"><input id="in" inputmode="none" autocomplete="off" spellcheck="false" placeholder="اكتب معادلة…" aria-label="المعادلة">
+<div class="tip">نظام معادلتين: افصل بينهم بزر ؛ مثل x+2y=5 ؛ 2x+y=5</div><div class="hist" id="hist"></div><div id="res"></div></section>
+<div class="tb fnp" id="fn"></div><div class="row2"><div class="tb nump" id="np"></div><div class="tb opp" id="op"></div></div><div class="tb botp" id="bt"></div>
+</div>
+<script>
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+class F{constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;this.n=n/g;this.d=d/g}
+add(o){return new F(this.n*o.d+o.n*this.d,this.d*o.d)}mul(o){return new F(this.n*o.n,this.d*o.d)}
+div(o){if(!o.n)throw Error('القسمة على صفر');return new F(this.n*o.d,this.d*o.n)}neg(){return new F(-this.n,this.d)}z(){return this.n===0}}
+const F0=new F(0),F1=new F(1),U='هالعملية بالجذور ما مدعومة بهالنسخة';
+const rat=f=>({a:f,b:F0,m:1}),Z=()=>rat(F0),isz=r=>r.a.z()&&r.b.z();
+const sq=n=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)===0){m/=i*i;k*=i}return[k,m]};
+const fin=r=>r.b.z()?rat(r.a):r;
+const radd=(x,y)=>{if(y.b.z())return{a:x.a.add(y.a),b:x.b,m:x.m};if(x.b.z())return{a:x.a.add(y.a),b:y.b,m:y.m};if(x.m!==y.m)throw Error(U);return fin({a:x.a.add(y.a),b:x.b.add(y.b),m:x.m})};
+const rneg=c=>({a:c.a.neg(),b:c.b.neg(),m:c.m});
+function rmul(x,y){const a=x.a.mul(y.a);
+if(x.b.z()&&y.b.z())return rat(a);
+if(y.b.z())return{a,b:x.b.mul(y.a),m:x.m};
+if(x.b.z())return{a,b:y.b.mul(x.a),m:y.m};
+if(x.m===y.m)return fin({a:a.add(x.b.mul(y.b).mul(new F(x.m))),b:x.a.mul(y.b).add(y.a.mul(x.b)),m:x.m});
+if(x.a.z()&&y.a.z()){const[k,m]=sq(x.m*y.m),c=x.b.mul(y.b).mul(new F(k));return m===1?rat(c):{a:F0,b:c,m}}
+throw Error(U)}
+function rdiv(x,y){if(y.b.z())return{a:x.a.div(y.a),b:x.b.div(y.a),m:x.m};
+const cj={a:y.a,b:y.b.neg(),m:y.m},den=y.a.mul(y.a).add(y.b.mul(y.b).mul(new F(y.m)).neg());
+return rdiv(rmul(x,cj),rat(den))}
+function rsqrt(x){if(x.b.z()){const f=x.a;if(f.n<0)throw Error('الجذر التربيعي لعدد سالب مالو قيمة حقيقية (الناتج تخيّلي وبيحتاج i)');const[k,m]=sq(f.n*f.d),c=new F(k,f.d);return m===1?rat(c):{a:F0,b:c,m}}throw Error(U)}
+const trim=p=>{p=p.slice();while(p.length>1&&isz(p[p.length-1]))p.pop();return p};
+const cst=p=>{p=trim(p);if(p.length>1)throw Error('هالجزء فيه x وما بدعمه هون');return p[0]};
+const padd=(p,q)=>{const n=Math.max(p.length,q.length),o=[];for(let i=0;i<n;i++)o.push(radd(p[i]||Z(),q[i]||Z()));return o};
+const pneg=p=>p.map(rneg);
+const pmul=(p,q)=>{const o=Array(p.length+q.length-1).fill(0).map(Z);p.forEach((a,i)=>q.forEach((b,j)=>{o[i+j]=radd(o[i+j],rmul(a,b))}));return o};
+const pdiv=(p,q)=>{const d=cst(q);return p.map(c=>rdiv(c,d))};
+function ppow(b,e){const r=cst(e);if(!r.b.z())throw Error(U);const f=r.a;
+if(f.d===1){const n=Math.abs(f.n);if(n>12)throw Error('الأس كبير');let o=[rat(F1)];for(let i=0;i<n;i++)o=pmul(o,b);return f.n<0?pdiv([rat(F1)],o):o}
+if(f.d===2&&f.n===1)return[rsqrt(cst(b))];throw Error('أس غير مدعوم')}
+const num=v=>{const[i,f='',...r]=v.split('.');if(r.length||!(i+f))throw Error('رقم غير صحيح');return new F(parseInt(i+f,10)||0,10**f.length)};
+const norm0=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫،,]/g,'.').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/X/g,'x').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'').replace(/%/g,'/100');
+function tok(s){const t=[];let i=0;while(i<s.length){const c=s[i];
+if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;t.push({k:'n',v:s.slice(i,j)});i=j}
+else if(c==='x'){t.push({k:'x'});i++}else if(/^(sin|cos|tan)/.test(s.slice(i))){t.push({k:'f',v:s.slice(i,i+3)});i+=3}else if(c==='d'){t.push({k:'d'});i++}else if(c==='y'){t.push({k:'y'});i++}
+else if('+-*/^()√'.includes(c)){t.push({k:c});i++}
+else throw Error('رمز غير مفهوم: '+c)}
+const o=[];t.forEach((a,i)=>{const p=t[i-1];if(p&&['n','x',')'].includes(p.k)&&(['x','(','√','d','f'].includes(a.k)||(a.k==='n'&&p.k!=='n')))o.push({k:'*'});o.push(a)});return o}
+function parse(t){let p=0;const pk=()=>t[p]&&t[p].k,nx=()=>t[p++];
+const ex=()=>{let v=te();while(pk()==='+'||pk()==='-'){const o=nx().k,r=te();v=padd(v,o==='+'?r:pneg(r))}return v};
+const te=()=>{let v=un();while(pk()==='*'||pk()==='/'){const o=nx().k,r=un();v=o==='*'?pmul(v,r):pdiv(v,r)}return v};
+const un=()=>{if(pk()==='-'){nx();return pneg(un())}if(pk()==='+'){nx();return un()}const b=at();if(pk()==='^'){nx();return ppow(b,un())}return b};
+const at=()=>{const a=nx();if(!a)throw Error('المعادلة ناقصة');
+if(a.k==='n')return[rat(num(a.v))];
+if(a.k==='x')return[Z(),rat(F1)];
+if(a.k==='('){const v=ex();if(!nx()||t[p-1].k!==')')throw Error('قوس ناقص');return v}
+if(a.k==='√')return[rsqrt(cst(at()))];
+throw Error('ترتيب الرموز غير صحيح')};
+const v=ex();if(p<t.length)throw Error('رموز زايدة بآخر المعادلة');return v}
+const sg=n=>(n<0?'−':'')+Math.abs(n);
+function fm(P,Q,m,D,im){if(D<0){P=-P;Q=-Q;D=-D}const g=gcd(gcd(P,Q),D)||1;P/=g;Q/=g;D/=g;
+if(Q===0){if(D===1)return sg(P);if([2,5,10].includes(D))return sg(P/D);return(P<0?'−':'')+'<span class="fr"><span>'+Math.abs(P)+'</span><span>'+D+'</span></span>'}
+const rad=im?(m===1?'i':'i√'+m):'√'+m,qt=(Math.abs(Q)===1?'':Math.abs(Q))+rad;
+const nu=P!==0?sg(P)+' '+(Q<0?'−':'+')+' '+qt:(Q<0?'−':'')+qt;
+return D===1?nu:'<span class="fr"><span>'+nu+'</span><span>'+D+'</span></span>'}
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const R2h=r=>{const D=lcm(r.a.d,r.b.d);return fm(r.a.n*D/r.a.d,r.b.z()?0:r.b.n*D/r.b.d,r.m,D,0)};
+const intScale=c=>{let L=1;c.forEach(f=>L=lcm(L,f.d));return c.map(f=>f.n*(L/f.d))};
+const ev=(c,r)=>c.reduceRight((a,k)=>a.mul(r).add(k),F0);
+const dv=n=>{const r=[];for(let i=1;i*i<=n;i++)if(n%i===0){r.push(i);if(i*i!==n)r.push(n/i)}return r};
+function quad(c,out,st){const[cc,b,a]=intScale(c),D=b*b-4*a*cc,den=2*a;st.push('Δ = '+sg(D));
+if(D===0){out.push(fm(-b,0,1,den));return}
+if(D>0){const[k,m]=sq(D);if(m===1)out.push(fm(-b+k,0,1,den),fm(-b-k,0,1,den));else out.push(fm(-b,k,m,den),fm(-b,-k,m,den));return}
+const[k,m]=sq(-D);out.push(fm(-b,k,m,den,1),fm(-b,-k,m,den,1))}
+function solve(src){const s=norm(src);if(!s)throw Error('اكتب معادلة أو تعبير');
+const q=s.split('=');if(q.length>2)throw Error('فيه أكتر من علامة =');
+const T=z=>parse(tok(z));
+if(q.length===1){const p=trim(T(q[0]));if(p.length>1)throw Error('أضف = لحل المعادلة، مثل: 2x+3=7');return'<div class="r">= '+R2h(p[0])+'</div>'}
+if(!q[0]||!q[1])throw Error('المعادلة ناقصة');
+const p=trim(padd(T(q[0]),pneg(T(q[1]))));
+if(p.some(r=>!r.b.z()))throw Error('الجذور مع x ما مدعومة بهالنسخة');
+let c=p.map(r=>r.a);
+if(c.length===1)return'<div class="err">'+(c[0].z()?'المعادلة صحيحة لأي قيمة x':'ما في قيمة x بتحقق المعادلة')+'</div>';
+const out=[],st=[];let note='';
+while(c.length>3){const ci=intScale(c);
+if(ci[0]===0){out.push('0');c=c.slice(1);continue}
+if(Math.abs(ci[0])>1e8||Math.abs(ci[ci.length-1])>1e8)break;
+let f=null;
+for(const qq of dv(Math.abs(ci[ci.length-1]))){for(const pp of dv(Math.abs(ci[0]))){for(const sn of[1,-1]){const r=new F(sn*pp,qq);if(ev(c,r).z()){f=r;break}}if(f)break}if(f)break}
+if(!f)break;out.push(fm(f.n,0,1,f.d));
+const hi=c.slice().reverse(),o=[hi[0]];for(let i=1;i<hi.length-1;i++)o.push(hi[i].add(o[i-1].mul(f)));c=o.reverse()}
+if(c.length===3)quad(c,out,st);
+else if(c.length===2){const f=c[0].neg().div(c[1]);out.push(fm(f.n,0,1,f.d))}
+else note='<div class="err">باقي معادلة من الدرجة '+(c.length-1)+' بدون جذور نسبية، ما بحلها بهالنسخة</div>';
+const u=[...new Set(out)],sb='₁₂₃₄₅₆₇₈';
+return st.map(t=>'<div class="st">'+t+'</div>').join('')+u.map((h,i)=>'<div class="r">x'+(u.length>1?sb[i]:'')+' = '+h+'</div>').join('')+note}
+let RAD=null;
+const hasB=v=>{const b=trim(v.B);return b.length>1||!isz(b[0])};
+const Dd=v=>v.D||[rat(F1)],same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const vadd=(u,v)=>{const a=Dd(u),b=Dd(v);if(same(a,b))return{A:padd(u.A,v.A),B:padd(u.B,v.B),D:u.D||v.D};return{A:padd(pmul(u.A,b),pmul(v.A,a)),B:padd(pmul(u.B,b),pmul(v.B,a)),D:pmul(a,b)}},vneg=u=>({A:pneg(u.A),B:pneg(u.B),D:u.D});
+const vmul=(u,v)=>({A:padd(pmul(u.A,v.A),hasB(u)&&hasB(v)?pmul(pmul(u.B,v.B),RAD):[Z()]),B:padd(pmul(u.A,v.B),pmul(u.B,v.A)),D:(u.D||v.D)?pmul(Dd(u),Dd(v)):undefined});
+const one=()=>({A:[rat(F1)],B:[Z()]});
+function vdiv(u,v){if(hasB(v))throw Error(U);const A=trim(v.A);if(A.length>1)throw Error('القسمة على x ما مدعومة');const d=A[0];return{A:u.A.map(c=>rdiv(c,d)),B:u.B.map(c=>rdiv(c,d))}}
+function vsqrt(v){if(hasB(v))throw Error('جذر داخل جذر ما بدعمه');const A=trim(v.A);if(A.length===1)return{A:[rsqrt(A[0])],B:[Z()]};
+if(RAD&&JSON.stringify(RAD)!==JSON.stringify(A))throw Error('جذرين مختلفين فيهم x ما بدعمهم بعد');RAD=A;return{A:[Z()],B:[rat(F1)]}}
+function vpow(b,e){if(hasB(e))throw Error(U);const E=trim(e.A);if(E.length>1||!E[0].b.z())throw Error('الأس لازم يكون رقم');const f=E[0].a;
+if(f.d===1){const n=Math.abs(f.n);if(n>12)throw Error('الأس كبير');let o=one();for(let i=0;i<n;i++)o=vmul(o,b);return f.n<0?vdiv(one(),o):o}
+if(f.d===2&&f.n===1)return vsqrt(b);throw Error('أس غير مدعوم')}
+function parseV(t){let p=0;const pk=()=>t[p]&&t[p].k,nx=()=>t[p++];
+const ex=()=>{let v=te();while(pk()==='+'||pk()==='-'){const o=nx().k,r=te();v=vadd(v,o==='+'?r:vneg(r))}return v};
+const te=()=>{let v=un();while(pk()==='*'||pk()==='/'){const o=nx().k,r=un();v=o==='*'?vmul(v,r):vdiv(v,r)}return v};
+const un=()=>{if(pk()==='-'){nx();return vneg(un())}if(pk()==='+'){nx();return un()}const b=at();if(pk()==='^'){nx();return vpow(b,un())}return b};
+const at=()=>{const a=nx();if(!a)throw Error('المعادلة ناقصة');
+if(a.k==='n')return{A:[rat(num(a.v))],B:[Z()]};
+if(a.k==='x')return{A:[Z(),rat(F1)],B:[Z()]};
+if(a.k==='('){const v=ex();if(!nx()||t[p-1].k!==')')throw Error('قوس ناقص');return v}
+if(a.k==='d'){if(!nx()||t[p-1].k!=='(')throw Error('اكتب d(تعبير)');const v=ex();if(!nx()||t[p-1].k!==')')throw Error('قوس ناقص');return vder(v)}
+if(a.k==='√')return vsqrt(at());
+throw Error('ترتيب الرموز غير صحيح')};
+const v=ex();if(p<t.length)throw Error('رموز زايدة بآخر المعادلة');return v}
+const rr=(P,Q,m,D,im)=>({h:fm(P,Q,m,D,im),v:im?null:(P+Q*Math.sqrt(m))/D,t:'(('+P+')+('+Q+')*√('+m+'))/('+D+')'});
+const rR=r=>({h:R2h(r),v:r.a.n/r.a.d+r.b.n/r.b.d*Math.sqrt(r.m),t:'(('+r.a.n+'/'+r.a.d+')+('+r.b.n+'/'+r.b.d+')*√('+r.m+'))'});
+const nv=(p,x)=>p.reduceRight((a,c)=>a*x+(c.a.n/c.a.d+c.b.n/c.b.d*Math.sqrt(c.m)),0);
+const chk=(A,B,x)=>{const p=nv(RAD,x);if(p<-1e-9)return false;const a=nv(A,x),b=nv(B,x)*Math.sqrt(Math.max(p,0));return Math.abs(a+b)<1e-7*(1+Math.abs(a)+Math.abs(b))};
+function quad2(c,out,st){const[cc,b,a]=intScale(c),D=b*b-4*a*cc,den=2*a;st.push('Δ = '+sg(D));
+if(D===0){out.push(rr(-b,0,1,den));return}
+const[k,m]=sq(Math.abs(D));
+if(D>0){if(m===1)out.push(rr(-b+k,0,1,den),rr(-b-k,0,1,den));else out.push(rr(-b,k,m,den),rr(-b,-k,m,den))}
+else out.push(rr(-b,k,m,den,1),rr(-b,-k,m,den,1))}
+function sp(cR){const st=[],out=[];let note='';
+if(cR.some(r=>!r.b.z())){
+if(cR.length===2)out.push(rR(rdiv(rneg(cR[0]),cR[1])));
+else if(cR.length===3){const[c,b,a]=cR,D=radd(rmul(b,b),rneg(rmul(rat(new F(4)),rmul(a,c))));
+if(!D.b.z()||D.a.n<
