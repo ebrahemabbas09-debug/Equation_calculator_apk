@@ -3,14 +3,11 @@ name: Android CI
 on:
   push:
     branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -19,63 +16,22 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: 'gradle'
 
-      - name: Configure Android SDK
-        run: |
-          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/cmdline-tools/latest/bin:$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          if command -v sdkmanager >/dev/null 2>&1; then
-            yes | sdkmanager --licenses >/dev/null 2>&1 || true
-            sdkmanager "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
-          fi
+      - uses: android-actions/setup-android@v3
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
 
-      - name: Prepare project layout
-        run: |
-          mkdir -p app/src/main/assets app/src/main/java/com/equationcalc/app
-          [ -f index.html ] && [ ! -f app/src/main/assets/index.html ] && cp index.html app/src/main/assets/index.html
-          [ -f AndroidManifest.xml ] && [ ! -f app/src/main/AndroidManifest.xml ] && cp AndroidManifest.xml app/src/main/AndroidManifest.xml
-          [ -f MainActivity.java ] && [ ! -f app/src/main/java/com/equationcalc/app/MainActivity.java ] && cp MainActivity.java app/src/main/java/com/equationcalc/app/MainActivity.java
-          if [ ! -f settings.gradle ]; then
-            printf "rootProject.name = 'EquationCalculator'\ninclude ':app'\n" > settings.gradle
-          fi
-          if [ ! -f app/build.gradle ]; then
-            printf '%s\n' \
-              "plugins { id 'com.android.application' }" \
-              "android {" \
-              "  namespace 'com.equationcalc.app'" \
-              "  compileSdk 34" \
-              "  defaultConfig {" \
-              "    applicationId \"com.equationcalc.app\"" \
-              "    minSdk 21" \
-              "    targetSdk 34" \
-              "    versionCode 1" \
-              "    versionName \"1.0\"" \
-              "  }" \
-              "  buildTypes { release { minifyEnabled false } }" \
-              "  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }" \
-              "}" > app/build.gradle
-          fi
+      - name: Find project folder
+        id: p
+        run: echo "dir=$(dirname "$(find . -name settings.gradle | head -1)")" >> "$GITHUB_OUTPUT"
 
-          - name: Build Debug APK
-        run: |
-          set -o pipefail
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log
-          else
-            gradle assembleDebug --stacktrace 2>&1 | tee build.log
-          fi
-          status=$?
-          if [ $status -ne 0 ]; then
-            echo "=== FAILURE SUMMARY ==="
-            grep -nE "FAILURE:|What went wrong:|Execution failed|error:|Caused by:" build.log | tail -n 30 || true
-            exit $status
-          fi
-          
-          
+      - name: Build debug APK
+        working-directory: ${{ steps.p.outputs.dir }}
+        run: gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equation-calculator-apk
+          path: ${{ steps.p.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
