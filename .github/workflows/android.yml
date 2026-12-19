@@ -62,18 +62,20 @@ jobs:
               "}" > app/build.gradle
           fi
 
-      - name: Build Debug APK
+          - name: Build Debug APK
         run: |
+          set -o pipefail
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
-            ./gradlew assembleDebug --stacktrace
+            ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log
           else
-            gradle assembleDebug --stacktrace
+            gradle assembleDebug --stacktrace 2>&1 | tee build.log
           fi
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: EquationCalculator-debug-apk
-          path: "**/*.apk"
+          status=$?
+          if [ $status -ne 0 ]; then
+            echo "=== FAILURE SUMMARY ==="
+            grep -nE "FAILURE:|What went wrong:|Execution failed|error:|Caused by:" build.log | tail -n 30 || true
+            exit $status
+          fi
+          
           
