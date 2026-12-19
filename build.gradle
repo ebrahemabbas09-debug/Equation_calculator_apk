@@ -19,12 +19,4 @@ android {
             minifyEnabled false
         }
     }
-
-    sourceSets {
-        main {
-            manifest.srcFile 'AndroidManifest.xml'
-            java.srcDirs = ['.']
-            assets.srcDirs = ['assets']
-        }
-    }
 }
