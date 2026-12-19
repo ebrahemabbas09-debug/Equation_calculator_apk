@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>حاسبة المعادلات</title>
+<meta name="claude:search" content="حاسبة رياضية تحل المعادلات وتطلّع قيمة x، وتبسّط الجذور مثل √32 = 4√2، وتعرض الكسور ككسور بدون فواصل طويلة. أزرار زجاجية شفافة بأسلوب iOS (Liquid Glass) مع ثيمات ألوان: أسود، أبيض، سماوي، بنفسجي، نعناعي، وردي. شبيهة بآلة حاسبة جبر وحلّال معادلات.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--b1:#eef2f7;--b2:#d5dfec;--c1:#9ec5ff;--c2:#ffc6e0;--c3:#bdf5d0;--ink:#101418;--mut:#5b6672;--glass:rgba(255,255,255,.42);--glass2:rgba(255,255,255,.72);--gb:rgba(255,255,255,.75);--op:rgba(255,255,255,.62);--ac:#0a84ff;--oa:#fff;--sh:rgba(40,60,90,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[data-t=black]{--b1:#06070a;--b2:#151823;--c1:#3b2bff;--c2:#00a2ff;--c3:#ff2d75;--ink:#f5f6f8;--mut:#9aa3b2;--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.24);--gb:rgba(255,255,255,.2);--op:rgba(255,255,255,.17);--sh:rgba(0,0,0,.5)}
+[data-t=sky]{--b1:#cdeeff;--b2:#7cc4f4;--c1:#fff;--c2:#3f9bff;--c3:#9ff3ff;--ink:#07283f;--mut:#2f5f80;--ac:#0071d6}
+[data-t=purple],[data-t=mint]{--ink:#fff;--mut:#d6ddf0;--glass:rgba(255,255,255,.14);--glass2:rgba(255,255,255,.32);--gb:rgba(255,255,255,.28);--op:rgba(255,255,255,.24);--sh:rgba(0,0,30,.4)}
+[data-t=purple]{--b1:#2a1360;--b2:#5a2a9c;--c1:#ff63d3;--c2:#6a5cff;--c3:#00d0ff;--ac:#ff63d3;--oa:#2a1360}
+[data-t=mint]{--b1:#0d3a31;--b2:#1d7a5d;--c1:#7dffc3;--c2:#00c2ff;--c3:#eaff7a;--ac:#7dffc3;--oa:#06291f}
+[data-t=rose]{--b1:#ffe0d2;--b2:#ff9cb5;--c1:#fff0a6;--c2:#ff6f91;--c3:#b79bff;--ink:#3a0f1f;--mut:#8a4560;--ac:#e0245e}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,"SF Pro Display","Segoe UI",Tahoma,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--b1),var(--b2));overflow:hidden;position:relative;transition:background .4s}
+.bl{position:fixed;pointer-events:none;border-radius:50%;filter:blur(55px);opacity:.75}
+.bl:nth-child(1){width:60vmin;height:60vmin;background:var(--c1);top:-8%;left:-10%}
+.bl:nth-child(2){width:55vmin;height:55vmin;background:var(--c2);top:35%;right:-15%;animation-delay:-5s}
+.bl:nth-child(3){width:50vmin;height:50vmin;background:var(--c3);bottom:-10%;left:15%;animation-delay:-9s}
+@keyframes fl{to{transform:translate(8vmin,-6vmin) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.bl{animation:none}}
+.app{position:relative;z-index:1;height:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:10px 14px 12px;box-sizing:border-box}
+.g{background:var(--glass);border:1px solid var(--gb);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.06),0 8px 24px var(--sh)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+@media(max-width:380px){.sw{gap:5px}.sw button{width:22px;height:22px}.bd2{padding:3px 8px;font-size:12px}}
+h1{font-size:19px;margin:0;font-weight:700}
+.tl{display:flex;align-items:center;gap:8px}
+.sw{display:flex;gap:7px}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--gb);padding:0;cursor:pointer;box-shadow:0 2px 6px var(--sh)}
+.sw button.on{outline:2px solid var(--ac);outline-offset:2px}
+
+.d{border-radius:28px;padding:12px 16px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#in{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font-size:30px;font-family:inherit;outline:none;direction:ltr;text-align:left;padding:4px 0 8px;border-bottom:1px solid var(--gb)}
+#in::placeholder{color:var(--mut);opacity:.7}
+.ch{display:flex;gap:6px;flex-wrap:wrap;direction:ltr}
+.ch button{border-radius:14px;padding:4px 10px;font-size:14px;color:var(--ink);cursor:pointer}
+#res{flex:1;overflow:auto;direction:ltr;text-align:left;font-size:30px;line-height:1.5}
+.r{padding:2px 0}
+.st{font-size:15px;color:var(--mut)}
+.err{font-size:16px;color:var(--mut);direction:rtl;text-align:right;line-height:1.7}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;font-size:.88em;line-height:1.15}
+.fr>span{padding:0 .25em}
+.fr>span:first-child{border-bottom:2px solid currentColor}
+.tb{display:grid;gap:7px;direction:ltr;padding:7px;border-radius:24px;background:var(--glass);border:1px solid var(--gb)}
+.fnp{grid-template-columns:repeat(7,1fr);gap:6px}
+.row2{display:grid;grid-template-columns:3fr 1fr;gap:8px;direction:ltr}
+.nump{grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+.opp{grid-template-columns:1fr;grid-auto-rows:1fr;background:var(--op)}
+.botp{grid-template-columns:1fr 1.3fr}
+.nump .k,.opp .k{height:auto;min-height:38px;font-size:26px}
+.botp .k{height:clamp(44px,6.4vh,56px)}
+.k.ex{background:linear-gradient(135deg,#ffb340,#ff5e62);color:#fff;font-size:17px;font-weight:700;border-color:transparent}
+body.ex .k.ex{filter:brightness(1.12);box-shadow:0 0 0 3px rgba(255,160,64,.5)}
+.mth{direction:ltr;text-align:left;font-size:21px;margin:2px 0 8px}
+:root{--bd:rgba(0,0,0,.14)}
+[data-t=black],[data-t=purple],[data-t=mint]{--bd:var(--gb)}
+[data-t=sky]{--bd:rgba(0,70,120,.32)}
+[data-t=rose]{--bd:rgba(150,40,80,.32)}
+.k,.tb{border-color:var(--bd)}
+.fnp .k{background:var(--op);font-weight:600}
+[data-t=black] .fnp .k,[data-t=purple] .fnp .k,[data-t=mint] .fnp .k{color:#fff;background:rgba(255,255,255,.2)}
+.k.sys{color:var(--ac);font-size:20px;font-weight:700;border-color:var(--ac)}
+.tip{font-size:12px;color:var(--mut);direction:rtl;text-align:right;line-height:1.5}
+.bar{display:flex;gap:6px;align-items:center}
+.bd2{border-radius:12px;padding:4px 10px;font-size:13px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer;background:var(--op);border:1px solid var(--bd)}
+.bd2.on{background:var(--ac);color:var(--oa)}
+.sp{display:flex;gap:8px;align-items:flex-start}
+.sp>div{flex:1;min-width:0}
+.no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--op);text-align:center;font-size:13px;line-height:22px;margin-top:3px}
+.hist{display:none;overflow:auto;flex:1;direction:rtl}
+body.hs .hist{display:block}
+body.hs #res{display:none}
+.hi{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--bd);cursor:pointer}
+.hi .q{flex:1;direction:ltr;text-align:left;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hi .fv{font-size:22px;background:none;border:0;cursor:pointer;color:var(--ac)}
+.d{min-height:150px}
+.app{overflow-y:auto}
+@media(max-height:720px){.fnp .k{height:30px}.botp .k{height:42px}.nump .k,.opp .k{min-height:34px;font-size:22px}}
+.k{border:1px solid var(--gb);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 10px var(--sh);touch-action:manipulation;position:relative;overflow:hidden;height:clamp(38px,6.1vh,56px);border-radius:22px;font-size:24px;font-family:inherit;color:var(--ink);cursor:pointer;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.3,1.6,.5,1),background .1s;background:var(--glass)}
+.k.sm{font-size:14px;font-weight:600}
+
+.fnp .k{height:clamp(30px,4.6vh,38px);font-size:14px;border-radius:14px}
+.fnp .k.vx{font-size:20px}
+.k.wide{grid-column:span 2}
+.exp{display:none;margin-top:10px;padding-top:8px;border-top:1px solid var(--gb);font-size:16px;line-height:1.8;direction:rtl;text-align:right}
+body.ex .exp{display:block}
+.sp{margin:3px 0}
+sup{font-size:.6em}
+.k.vx,.mx{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+.k.vx{font-size:30px;font-weight:400}
+.rp{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 65%);transform:scale(0);animation:rp .6s ease-out forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.r,.st{animation:up .3s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.k.op{background:var(--op);font-size:22px}
+.k.go{background:var(--ac);color:var(--oa);font-size:20px;font-weight:700;border-color:transparent}
+.k:active,.ch button:active{transform:scale(.86);background:var(--glass2);transition:transform .07s,background .07s}
+.k:active{box-shadow:inset 0 0 20px rgba(255,255,255,.5),0 2px 8px var(--sh)}
+.k.go:active{background:var(--ac);filter:brightness(1.12)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style></head>
+<body><div class="bl"></div><div class="bl"></div><div class="bl"></div>
+<div class="app">
+<header><div class="bar"><button class="bd2" id="hb">السجل</button><button class="bd2" id="dm">راديان Rad</button><button class="bd2" id="fm2">كسر</button></div><div class="sw" role="group" aria-label="الألوان"></div></header>
+<section class="d g"><input id="in" inputmode="none" autocomplete="off" spellcheck="false" placeholder="اكتب معادلة…" aria-label="المعادلة">
+<div class="tip">نظام معادلتين: افصل بينهم بزر ؛ مثل x+2y=5 ؛ 2x+y=5</div><div class="hist" id="hist"></div><div id="res"></div></section>
+<div class="tb fnp" id="fn"></div><div class="row2"><div class="tb nump" id="np"></div><div class="tb opp" id="op"></div></div><div class="tb botp" id="bt"></div>
+</div>
+<script>
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+class F{constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;this.n=n/g;this.d=d/g}
+add(o){return new F(this.n*o.d+o.n*this.d,this.d*o.d)}mul(o){return new F(this.n*o.n,this.d*o.d)}
+div(o){if(!o.n)throw Error('القسمة على صفر');return new F(this.n*o.d,this.d*o.n)}neg(){return new F(-this.n,this.d)}z(){return this.n===0}}
+const F0=new F(0),F1=new F(1),U='هالعملية بالجذور ما مدعومة بهالنسخة';
+const rat=f=>({a:f,b:F0,m:1}),Z=()=>rat(F0),isz=r=>r.a.z()&&r.b.z();
+const sq=n=>{let k=1,m=n;for(let i=2;i*i<=m;i++)while(m%(i*i)===0){m/=i*i;k*=i}return[k,m]};
+const fin=r=>r.b.z()?rat(r.a):r;
+const radd=(x,y)=>{if(y.b.z())return{a:x.a.add(y.a),b:x.b,m:x.m};if(x.b.z())return{a:x.a.add(y.a),b:y.b,m:y.m};if(x.m!==y.m)throw Error(U);return fin({a:x.a.add(y.a),b:x.b.add(y.b),m:x.m})};
+const rneg=c=>({a:c.a.neg(),b:c.b.neg(),m:c.m});
+function rmul(x,y){const a=x.a.mul(y.a);
+if(x.b.z()&&y.b.z())return rat(a);
+if(y.b.z())return{a,b:x.b.mul(y.a),m:x.m};
+if(x.b.z())return{a,b:y.b.mul(x.a),m:y.m};
+if(x.m===y.m)return fin({a:a.add(x.b.mul(y.b).mul(new F(x.m))),b:x.a.mul(y.b).add(y.a.mul(x.b)),m:x.m});
+if(x.a.z()&&y.a.z()){const[k,m]=sq(x.m*y.m),c=x.b.mul(y.b).mul(new F(k));return m===1?rat(c):{a:F0,b:c,m}}
+throw Error(U)}
+function rdiv(x,y){if(y.b.z())return{a:x.a.div(y.a),b:x.b.div(y.a),m:x.m};
+const cj={a:y.a,b:y.b.neg(),m:y.m},den=y.a.mul(y.a).add(y.b.mul(y.b).mul(new F(y.m)).neg());
+return rdiv(rmul(x,cj),rat(den))}
+function rsqrt(x){if(x.b.z()){const f=x.a;if(f.n<0)throw Error('الجذر التربيعي لعدد سالب مالو قيمة حقيقية (الناتج تخيّلي وبيحتاج i)');const[k,m]=sq(f.n*f.d),c=new F(k,f.d);return m===1?rat(c):{a:F0,b:c,m}}throw Error(U)}
+const trim=p=>{p=p.slice();while(p.length>1&&isz(p[p.length-1]))p.pop();return p};
+const cst=p=>{p=trim(p);if(p.length>1)throw Error('هالجزء فيه x وما بدعمه هون');return p[0]};
+const padd=(p,q)=>{const n=Math.max(p.length,q.length),o=[];for(let i=0;i<n;i++)o.push(radd(p[i]||Z(),q[i]||Z()));return o};
+const pneg=p=>p.map(rneg);
+const pmul=(p,q)=>{const o=Array(p.length+q.length-1).fill(0).map(Z);p.forEach((a,i)=>q.forEach((b,j)=>{o[i+j]=radd(o[i+j],rmul(a,b))}));return o};
+const pdiv=(p,q)=>{const d=cst(q);return p.map(c=>rdiv(c,d))};
+function ppow(b,e){const r=cst(e);if(!r.b.z())throw Error(U);const f=r.a;
+if(f.d===1){const n=Math.abs(f.n);if(n>12)throw Error('الأس كبير');let o=[rat(F1)];for(let i=0;i<n;i++)o=pmul(o,b);return f.n<0?pdiv([rat(F1)],o):o}
+if(f.d===2&&f.n===1)return[rsqrt(cst(b))];throw Error('أس غير مدعوم')}
+const num=v=>{const[i,f='',...r]=v.split('.');if(r.length||!(i+f))throw Error('رقم غير صحيح');return new F(parseInt(i+f,10)||0,10**f.length)};
+const norm0=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫،,]/g,'.').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/X/g,'x').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\s+/g,'').replace(/%/g,'/100');
+function tok(s){const t=[];let i=0;while(i<s.length){const c=s[i];
+if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;t.push({k:'n',v:s.slice(i,j)});i=j}
+else if(c==='x'){t.push({k:'x'});i++}else if(/^(sin|cos|tan)/.test(s.slice(i))){t.push({k:'f',v:s.slice(i,i+3)});i+=3}else if(c==='d'){t.push({k:'d'});i++}else if(c==='y'){t.push({k:'y'});i++}
+else if('+-*/^()√'.includes(c)){t.push({k:c});i++}
+else throw Error('رمز غير مفهوم: '+c)}
+const o=[];t.forEach((a,i)=>{const p=t[i-1];if(p&&['n','x',')'].includes(p.k)&&(['x','(','√','d','f'].includes(a.k)||(a.k==='n'&&p.k!=='n')))o.push({k:'*'});o.push(a)});return o}
+function parse(t){let p=0;const pk=()=>t[p]&&t[p].k,nx=()=>t[p++];
+const ex=()=>{let v=te();while(pk()==='+'||pk()==='-'){const o=nx().k,r=te();v=padd(v,o==='+'?r:pneg(r))}return v};
+const te=()=>{let v=un();while(pk()==='*'||pk()==='/'){const o=nx().k,r=un();v=o==='*'?pmul(v,r):pdiv(v,r)}return v};
+const un=()=>{if(pk()==='-'){nx();return pneg(un())}if(pk()==='+'){nx();return un()}const b=at();if(pk()==='^'){nx();return ppow(b,un())}return b};
+const at=()=>{const a=nx();if(!a)throw Error('المعادلة ناقصة');
+if(a.k==='n')return[rat(num(a.v))];
+if(a.k==='x')return[Z(),rat(F1)];
+if(a.k==='('){const v=ex();if(!nx()||t[p-1].k!==')')throw Error('قوس ناقص');return v}
+if(a.k==='√')return[rsqrt(cst(at()))];
+throw Error('ترتيب الرموز غير صحيح')};
+const v=ex();if(p<t.length)throw Error('رموز زايدة بآخر المعادلة');return v}
+const sg=n=>(n<0?'−':'')+Math.abs(n);
+function fm(P,Q,m,D,im){if(D<0){P=-P;Q=-Q;D=-D}const g=gcd(gcd(P,Q),D)||1;P/=g;Q/=g;D/=g;
+if(Q===0){if(D===1)return sg(P);if([2,5,10].includes(D))return sg(P/D);return(P<0?'−':'')+'<span class="fr"><span>'+Math.abs(P)+'</span><span>'+D+'</span></span>'}
+const rad=im?(m===1?'i':'i√'+m):'√'+m,qt=(Math.abs(Q)===1?'':Math.abs(Q))+rad;
+const nu=P!==0?sg(P)+' '+(Q<0?'−':'+')+' '+qt:(Q<0?'−':'')+qt;
+return D===1?nu:'<span class="fr"><span>'+nu+'</span><span>'+D+'</span></span>'}
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const R2h=r=>{const D=lcm(r.a.d,r.b.d);return fm(r.a.n*D/r.a.d,r.b.z()?0:r.b.n*D/r.b.d,r.m,D,0)};
+const intScale=c=>{let L=1;c.forEach(f=>L=lcm(L,f.d));return c.map(f=>f.n*(L/f.d))};
+const ev=(c,r)=>c.reduceRight((a,k)=>a.mul(r).add(k),F0);
+const dv=n=>{const r=[];for(let i=1;i*i<=n;i++)if(n%i===0){r.push(i);if(i*i!==n)r.push(n/i)}return r};
+function quad(c,out,st){const[cc,b,a]=intScale(c),D=b*b-4*a*cc,den=2*a;st.push('Δ = '+sg(D));
+if(D===0){out.push(fm(-b,0,1,den));return}
+if(D>0){const[k,m]=sq(D);if(m===1)out.push(fm(-b+k,0,1,den),fm(-b-k,0,1,den));else out.push(fm(-b,k,m,den),fm(-b,-k,m,den));return}
+const[k,m]=sq(-D);out.push(fm(-b,k,m,den,1),fm(-b,-k,m,den,1))}
+function solve(src){const s=norm(src);if(!s)throw Error('اكتب معادلة أو تعبير');
+const q=s.split('=');if(q.length>2)throw Error('فيه أكتر من علامة =');
+const T=z=>parse(tok(z));
+if(q.length===1){const p=trim(T(q[0]));if(p.length>1)throw Error('أضف = لحل المعادلة، مثل: 2x+3=7');return'<div class="r">= '+R2h(p[0])+'</div>'}
+if(!q[0]||!q[1])throw Error('المعادلة ناقصة');
+const p=trim(padd(T(q[0]),pneg(T(q[1]))));
+if(p.some(r=>!r.b.z()))throw Error('الجذور مع x ما مدعومة بهالنسخة');
+let c=p.map(r=>r.a);
+if(c.length===1)return'<div class="err">'+(c[0].z()?'المعادلة صحيحة لأي قيمة x':'ما في قيمة x بتحقق المعادلة')+'</div>';
+const out=[],st=[];let note='';
+while(c.length>3){const ci=intScale(c);
+if(ci[0]===0){out.push('0');c=c.slice(1);continue}
+if(Math.abs(ci[0])>1e8||Math.abs(ci[ci.length-1])>1e8)break;
+let f=null;
+for(const qq of dv(Math.abs(ci[ci.length-1]))){for(const pp of dv(Math.abs(ci[0]))){for(const sn of[1,-1]){const r=new F(sn*pp,qq);if(ev(c,r).z()){f=r;break}}if(f)break}if(f)break}
+if(!f)break;out.push(fm(f.n,0,1,f.d));
+const hi=c.slice().reverse(),o=[hi[0]];for(let i=1;i<hi.length-1;i++)o.push(hi[i].add(o[i-1].mul(f)));c=o.reverse()}
+if(c.length===3)quad(c,out,st);
+else if(c.length===2){const f=c[0].neg().div(c[1]);out.push(fm(f.n,0,1,f.d))}
+else note='<div class="err">باقي معادلة من الدرجة '+(c.length-1)+' بدون جذور نسبية، ما بحلها بهالنسخة</div>';
+const u=[...new Set(out)],sb='₁₂₃₄₅₆₇₈';
+return st.map(t=>'<div class="st">'+t+'</div>').join('')+u.map((h,i)=>'<div class="r">x'+(u.length>1?sb[i]:'')+' = '+h+'</div>').join('')+note}
+let RAD=null;
+const hasB=v=>{const b=trim(v.B);return b.length>1||!isz(b[0])};
+const Dd=v=>v.D||[rat(F1)],same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const vadd=(u,v)=>{const a=Dd(u),b=Dd(v);if(same(a,b))return{A:padd(u.A,v.A),B:padd(u.B,v.B),D:u.D||v.D};return{A:padd(pmul(u.A,b),pmul(v.A,a)),B:padd(pmul(u.B,b),pmul(v.B,a)),D:pmul(a,b)}},vneg=u=>({A:pneg(u.A),B:pneg(u.B),D:u.D});
+const vmul=(u,v)=>({A:padd(pmul(u.A,v.A),hasB(u)&&hasB(v)?pmul(pmul(u.B,v.B),RAD):[Z()]),B:padd(pmul(u.A,v.B),pmul(u.B,v.A)),D:(u.D||v.D)?pmul(Dd(u),Dd(v)):undefined});
+const one=()=>({A:[rat(F1)],B:[Z()]});
+function vdiv(u,v){if(hasB(v))throw Error(U);const A=trim(v.A);if(A.length>1)throw Error('القسمة على x ما مدعومة');const d=A[0];return{A:u.A.map(c=>rdiv(c,d)),B:u.B.map(c=>rdiv(c,d))}}
+function vsqrt(v){if(hasB(v))throw Error('جذر داخل جذر ما بدعمه');const A=trim(v.A);if(A.length===1)return{A:[rsqrt(A[0])],B:[Z()]};
+if(RAD&&JSON.stringify(RAD)!==JSON.stringify(A))throw Error('جذرين مختلفين فيهم x ما بدعمهم بعد');RAD=A;return{A:[Z()],B:[rat(F1)]}}
+function vpow(b,e){if(hasB(e))throw Error(U);const E=trim(e.A);if(E.length>1||!E[0].b.z())throw Error('الأس لازم يكون رقم');const f=E[0].a;
+if(f.d===1){const n=Math.abs(f.n);if(n>12)throw Error('الأس كبير');let o=one();for(let i=0;i<n;i++)o=vmul(o,b);return f.n<0?vdiv(one(),o):o}
+if(f.d===2&&f.n===1)return vsqrt(b);throw Error('أس غير مدعوم')}
+function parseV(t){let p=0;const pk=()=>t[p]&&t[p].k,nx=()=>t[p++];
+const ex=()=>{let v=te();while(pk()==='+'||pk()==='-'){const o=nx().k,r=te();v=vadd(v,o==='+'?r:vneg(r))}return v};
+const te=()=>{let v=un();while(pk()==='*'||pk()==='/'){const o=nx().k,r=un();v=o==='*'?vmul(v,r):vdiv(v,r)}return v};
+const un=()=>{if(pk()==='-'){nx();return vneg(un())}if(pk()==='+'){nx();return un()}const b=at();if(pk()==='^'){nx();return vpow(b,un())}return b};
+const at=()=>{const a=nx();if(!a)throw Error('المعادلة ناقصة');
+if(a.k==='n')return{A:[rat(num(a.v))],B:[Z()]};
+if(a.k==='x')return{A:[Z(),rat(F1)],B:[Z()]};
+if(a.k==='('){const v=ex();if(!nx()||t[p-1].k!==')')throw Error('قوس ناقص');return v}
+if(a.k==='d'){if(!nx()||t[p-1].k!=='(')throw Error('اكتب d(تعبير)');const v=ex();if(!nx()||t[p-1].k!==')')throw Error('قوس ناقص');return vder(v)}
+if(a.k==='√')return vsqrt(at());
+throw Error('ترتيب الرموز غير صحيح')};
+const v=ex();if(p<t.length)throw Error('رموز زايدة بآخر المعادلة');return v}
+const rr=(P,Q,m,D,im)=>({h:fm(P,Q,m,D,im),v:im?null:(P+Q*Math.sqrt(m))/D,t:'(('+P+')+('+Q+')*√('+m+'))/('+D+')'});
+const rR=r=>({h:R2h(r),v:r.a.n/r.a.d+r.b.n/r.b.d*Math.sqrt(r.m),t:'(('+r.a.n+'/'+r.a.d+')+('+r.b.n+'/'+r.b.d+')*√('+r.m+'))'});
+const nv=(p,x)=>p.reduceRight((a,c)=>a*x+(c.a.n/c.a.d+c.b.n/c.b.d*Math.sqrt(c.m)),0);
+const chk=(A,B,x)=>{const p=nv(RAD,x);if(p<-1e-9)return false;const a=nv(A,x),b=nv(B,x)*Math.sqrt(Math.max(p,0));return Math.abs(a+b)<1e-7*(1+Math.abs(a)+Math.abs(b))};
+function quad2(c,out,st){const[cc,b,a]=intScale(c),D=b*b-4*a*cc,den=2*a;st.push('Δ = '+sg(D));
+if(D===0){out.push(rr(-b,0,1,den));return}
+const[k,m]=sq(Math.abs(D));
+if(D>0){if(m===1)out.push(rr(-b+k,0,1,den),rr(-b-k,0,1,den));else out.push(rr(-b,k,m,den),rr(-b,-k,m,den))}
+else out.push(rr(-b,k,m,den,1),rr(-b,-k,m,den,1))}
+function sp(cR){const st=[],out=[];let note='';
+if(cR.some(r=>!r.b.z())){
+if(cR.length===2)out.push(rR(rdiv(rneg(cR[0]),cR[1])));
+else if(cR.length===3){const[c,b,a]=cR,D=radd(rmul(b,b),rneg(rmul(rat(new F(4)),rmul(a,c))));
+if(!D.b.z()||D.a.n<0)throw Error(U);const s=rsqrt(D),t=rmul(rat(new F(2)),a);
+out.push(rR(rdiv(radd(rneg(b),s),t)),rR(rdiv(radd(rneg(b),rneg(s)),t)))}
+else throw Error(U);
+return{out,st,note}}
+let c=cR.map(r=>r.a);
+while(c.length>3){const ci=intScale(c);
+if(ci[0]===0){out.push({h:'0',v:0,t:'0'});c=c.slice(1);continue}
+if(Math.abs(ci[0])>1e8||Math.abs(ci[ci.length-1])>1e8)break;
+let f=null;
+for(const qq of dv(Math.abs(ci[ci.length-1])))for(const pp of dv(Math.abs(ci[0])))for(const sn of[1,-1]){if(f)break;const r=new F(sn*pp,qq);if(ev(c,r).z())f=r}
+if(!f)break;out.push(rr(f.n,0,1,f.d));
+const hi=c.slice().reverse(),o=[hi[0]];for(let i=1;i<hi.length-1;i++)o.push(hi[i].add(o[i-1].mul(f)));c=o.reverse()}
+if(c.length===3)quad2(c,out,st);
+else if(c.length===2){const f=c[0].neg().div(c[1]);out.push(rr(f.n,0,1,f.d))}
+else{st.push('ما في جذور نسبية، فبنحسب الجذور بالتقريب العددي (≈)');numRoots(c).forEach(([re,im])=>{re=Math.abs(re)<1e-10?0:re;const a=(re<0?'−':'')+fd(Math.abs(re));if(Math.abs(im)<1e-8)out.push({h:'≈ '+a,v:re,t:String(re)});else out.push({h:'≈ '+a+(im<0?' − ':' + ')+fd(Math.abs(im))+'i',v:null})})}
+return{out,st,note}}
+function solveV(src){RAD=null;const s=norm(src);if(!s)throw Error('اكتب معادلة أو تعبير');
+const q=s.split('=');if(q.length>2)throw Error('فيه أكتر من علامة =');
+const T=z=>parseV(tok(z));
+if(q.length===1){const v=T(q[0]),A=trim(v.A);if(hasB(v)||A.length>1)throw Error('أضف = لحل المعادلة، مثل: 2x+3=7');return'<div class="r">= '+R2h(A[0])+'</div>'}
+if(!q[0]||!q[1])throw Error('المعادلة ناقصة');
+const v=vadd(T(q[0]),vneg(T(q[1]))),A=trim(v.A),B=trim(v.B),ver=hasB(v);
+const N=ver?trim(padd(pmul(A,A),pneg(pmul(pmul(B,B),RAD)))):A;
+if(N.length===1)return'<div class="err">'+(isz(N[0])?'المعادلة صحيحة لأي قيمة x':'ما في قيمة x بتحقق المعادلة')+'</div>';
+const r=sp(N);let rows=r.out,bad=[];
+if(ver){const ok=[];rows.filter(o=>o.v!==null).forEach(o=>(chk(A,B,o.v)?ok:bad).push(o));rows=ok}
+const uq=a=>[...new Map(a.map(o=>[o.h,o])).values()],u=uq(rows),sb='₁₂₃₄₅₆₇₈';
+return(ver?'<div class="st">ربّعنا الطرفين وتحققنا من كل حل بالتعويض</div>':'')+r.st.map(t=>'<div class="st">'+t+'</div>').join('')
++u.map((o,i)=>'<div class="r"><i class="mx">x</i>'+(u.length>1?sb[i]:'')+' = '+o.h+'</div>').join('')
++uq(bad).map(o=>'<div class="st"><i class="mx">x</i> = '+o.h+' مرفوض، ما بحقق المعادلة الأصلية</div>').join('')
++(ver&&!u.length?'<div class="err">ما في حل حقيقي بيحقق المعادلة</div>':'')+r.note}
+let ST=[];const S=t=>ST.push(t),L=h=>'\uE100'+h+'\uE101',mxi=n=>'<i class="mx">'+n+'</i>';
+function fp(A){A=trim(A);if(A.length===1)return R2h(A[0]);const t=[];
+for(let i=A.length-1;i>=0;i--){let c=A[i];if(isz(c))continue;const g=c.b.z()?Math.sign(c.a.n):(c.a.z()?Math.sign(c.b.n):1);if(g<0)c=rneg(c);
+const mixed=!c.b.z()&&!c.a.z(),one=i>0&&c.b.z()&&c.a.n===1&&c.a.d===1;
+let s=one?'':(mixed?'('+R2h(c)+')':R2h(c));if(i>0)s+=mxi('x')+(i>1?'<sup>'+i+'</sup>':'');t.push([g<0,s])}
+return t.map(([n,s],k)=>k?(n?' − ':' + ')+s:(n?'−':'')+s).join('')}
+function vder(v){if(hasB(v)||(v.D&&trim(v.D).length>1))throw Error('الاشتقاق بيشتغل على كثيرات الحدود فقط');const A=trim(v.A),o=[];for(let i=1;i<A.length;i++)o.push(rmul(A[i],rat(new F(i))));const r={A:o.length?o:[Z()],B:[Z()]};S('نشتق حد حد: '+L('d/dx( '+fp(A)+' ) = '+fp(r.A)));return r}
+function vdiv(u,v){if(hasB(v))throw Error(U);const A=trim(v.A),W=Dd(v),n={A:pmul(u.A,W),B:pmul(u.B,W)},D=pmul(Dd(u),A),d=trim(D);
+if(d.length===1){const c=d[0];return{A:n.A.map(x=>rdiv(x,c)),B:n.B.map(x=>rdiv(x,c))}}return{A:n.A,B:n.B,D}}
+function vsqrt(v){if(hasB(v)||(v.D&&trim(v.D).length>1))throw Error(U);const A=trim(v.A);if(A.length===1)return{A:[rsqrt(A[0])],B:[Z()]};
+if(RAD&&JSON.stringify(RAD)!==JSON.stringify(A))throw Error('جذرين مختلفين فيهم x ما بدعمهم بعد');RAD=A;return{A:[Z()],B:[rat(F1)]}}
+function sys(s){const E=s.split(';').filter(Boolean);if(E.length!==2)throw Error('اكتب معادلتين مفصولتين بـ ؛ مثل: x+y=5 ؛ x−y=1');
+const g=(e,a,b)=>{const v=parseV(tok(e.replace(/x/g,'('+a+')').replace(/y/g,'('+b+')')));const A=trim(v.A);if(hasB(v)||A.length>1||!A[0].b.z())throw Error('المعادلات لازم تكون خطية بمعاملات عادية');return A[0].a};
+const fo=e=>{const[l,r,...z]=e.split('=');if(!l||!r||z.length)throw Error('كل معادلة لازم فيها = واحدة');const f=(a,b)=>g(l,a,b).add(g(r,a,b).neg()),c=f(0,0),a=f(1,0).add(c.neg()),b=f(0,1).add(c.neg());
+if(!f(1,1).add(c.neg()).add(a.neg()).add(b.neg()).z()||!f(2,0).add(c.neg()).add(a.mul(new F(2)).neg()).z()||!f(0,2).add(c.neg()).add(b.mul(new F(2)).neg()).z())throw Error('المعادلات لازم تكون خطية');return[a,b,c.neg()]};
+const[a1,b1,k1]=fo(E[0]),[a2,b2,k2]=fo(E[1]),h=f=>fm(f.n,0,1,f.d);
+const dt=a1.mul(b2).add(a2.mul(b1).neg()),dx=k1.mul(b2).add(k2.mul(b1).neg()),dy=a1.mul(k2).add(a2.mul(k1).neg());
+S('نرتّب المعادلتين: المتغيرات بطرف والعدد بالطرف التاني'+Mh('(1)  '+fe(a1,b1,k1))+Mh('(2)  '+fe(a2,b2,k2)));
+if(dt.z()){if(dx.z()&&dy.z())return'<div class="err">المعادلتان متكافئتان: عدد لا نهائي من الحلول</div>';return'<div class="err">ما في حل: المعادلتان متوازيتان</div>'}
+const X=dx.div(dt),Y=dy.div(dt);subSteps(a1,b1,k1,a2,b2,k2,X,Y);
+return'<div class="r">'+mxi('x')+' = '+h(X)+'</div><div class="r">'+mxi('y')+' = '+h(Y)+'</div>'}
+function solveV(src){RAD=null;ST=[];const s=norm(src);if(!s)throw Error('اكتب معادلة أو تعبير');
+if(/[y;]/.test(s))return sys(s);
+const q=s.split('=');if(q.length>2)throw Error('فيه أكتر من علامة =');
+const T=z=>parseV(tok(z));
+if(q.length===1){const v=T(q[0]);if(hasB(v))throw Error('أضف = لحل المعادلة، مثل: 2x+3=7');const A=trim(v.A),D=trim(Dd(v));cstSteps(q[0],A);return'<div class="r">= '+(D.length>1?'<span class="fr"><span>'+fp(A)+'</span><span>'+fp(D)+'</span></span>':fp(A))+'</div>'}
+if(!q[0]||!q[1])throw Error('المعادلة ناقصة');
+const LV=T(q[0]),RV=T(q[1]),v=vadd(LV,vneg(RV)),A=trim(v.A),B=trim(v.B),ver=hasB(v),D=trim(Dd(v)),hasD=D.length>1;
+const SM=!ver&&!hasD&&!hasB(LV)&&!hasB(RV)&&[...trim(LV.A),...trim(RV.A)].every(c=>c.b.z());
+if(SM)smartSteps(LV,RV,A);else S('ننقل كل شي لطرف واحد ونبسّط: '+L(fp(A)+(ver?' + ('+fp(B)+')·√('+fp(RAD)+')':'')+' = 0'));
+if(hasD)S('البسط = 0 والمقام '+L('('+fp(D)+')')+' لازم يكون ≠ 0');
+const N=ver?trim(padd(pmul(A,A),pneg(pmul(pmul(B,B),RAD)))):A;
+if(ver)S('نعزل الجذر ونربّع الطرفين فتصير: '+L(fp(N)+' = 0'));
+if(N.length===1)return'<div class="err">'+(isz(N[0])?'المعادلة صحيحة لأي قيمة x':'ما في قيمة x بتحقق المعادلة')+'</div>';
+const dn=N.length-1,r=sp(N);let rows=r.out,bad=[];
+if(!SM)S(dn===1?'معادلة خطية: بنعزل x وبنقسم على معامله':dn===2?'معادلة من الدرجة التانية: x = (−b ± √Δ) / 2a حيث Δ = b² − 4ac':'معادلة من الدرجة '+dn+': منجرّب الجذور النسبية، وكل ما نلاقي جذر منقسم كثير الحدود عليه ونكمل');
+if(!SM)r.st.forEach(S);
+if(ver){const ok=[];rows.filter(o=>o.v!==null).forEach(o=>(chk(A,B,o.v)?ok:bad).push(o));rows=ok}
+if(hasD){const ok=[];rows.forEach(o=>(o.v===null||Math.abs(nv(D,o.v))>1e-9?ok:bad).push(o));rows=ok}
+const uq=a=>[...new Map(a.map(o=>[o.h,o])).values()],u=uq(rows),sb='₁₂₃₄₅₆₇₈';
+if(bad.length)S('استبعدنا الحلول المرفوضة (ما بتحقق المعادلة الأصلية أو بتعدم المقام)');
+S('الحل: '+u.map(o=>L(o.h)).join(' ، '));
+return(ver?'<div class="st">ربّعنا الطرفين وتحققنا من كل حل بالتعويض</div>':'')+(dn===2?r.st:[]).map(t=>'<div class="st">'+t+'</div>').join('')
++u.map((o,i)=>'<div class="r">'+mxi('x')+(u.length>1?sb[i]:'')+' = '+o.h+'</div>').join('')
++uq(bad).map(o=>'<div class="st">'+mxi('x')+' = '+o.h+' مرفوض</div>').join('')
++(!u.length?'<div class="err">ما في حل حقيقي بيحقق المعادلة</div>':'')+r.note}
+let FX='';
+const norm=s=>{s=norm0(s).replace(/\++/g,'+').replace(/\*{2,}/g,'*').replace(/\/{2,}/g,'/').replace(/\^{2,}/g,'^');let d=0,o='';FX='';for(const c of s){if((c==='='||c===';')&&d){o+=')'.repeat(d);d=0;FX='أضفنا أقواس ناقصة تلقائياً'}if(c==='(')d++;else if(c===')'){if(!d){FX='حذفنا قوس زايد';continue}d--}o+=c}if(d)FX='أضفنا '+(d>1?d+' أقواس ناقصة':'قوس ناقص')+' بالآخر تلقائياً';return o+')'.repeat(d)};
+const cls=(s,i)=>{let d=0;for(let k=i;k<s.length;k++){if(s[k]==='(')d++;else if(s[k]===')'&&--d===0)return k}throw Error('قوس ناقص')};
+function ast(t){let p=0;const pk=()=>t[p]&&t[p].k,nx=()=>t[p++];
+const ex=()=>{let v=te();while(pk()==='+'||pk()==='-'){const o=nx().k;v=[o,v,te()]}return v};
+const te=()=>{let v=un();while(pk()==='*'||pk()==='/'){const o=nx().k;v=[o,v,un()]}return v};
+const un=()=>{if(pk()==='-'){nx();return['neg',un()]}if(pk()==='+'){nx();return un()}const b=at();if(pk()==='^'){nx();return['^',b,un()]}return b};
+const at=()=>{const a=nx();if(!a)throw Error('المعادلة ناقصة');if(a.k==='n')return['n',num(a.v)];if(a.k==='x')return['x'];
+if(a.k==='('){const v=ex();nx();return v}if(a.k==='√')return['sqrt',at()];
+if(a.k==='f'||a.k==='d'){nx();const v=ex();nx();return a.k==='f'?['f',a.v,v]:['d',v]}throw Error('ترتيب الرموز غير صحيح')};
+const r=ex();if(p<t.length)throw Error('رموز زايدة');return r}
+const Nn=v=>['n',new F(v)];
+function Dv(n){switch(n[0]){case'n':return Nn(0);case'x':return Nn(1);
+case'+':case'-':return[n[0],Dv(n[1]),Dv(n[2])];case'neg':return['neg',Dv(n[1])];
+case'*':return['+',['*',Dv(n[1]),n[2]],['*',n[1],Dv(n[2])]];
+case'/':return['/',['-',['*',Dv(n[1]),n[2]],['*',n[1],Dv(n[2])]],['^',n[2],Nn(2)]];
+case'^':{const e=n[2];if(e[0]!=='n')throw Error('الأس لازم يكون رقم عند الاشتقاق');return['*',['*',e,['^',n[1],['n',e[1].add(F1.neg())]]],Dv(n[1])]}
+case'sqrt':return['/',Dv(n[1]),['*',Nn(2),n]];
+case'f':{const a=n[2];return['*',n[1]==='sin'?['f','cos',a]:n[1]==='cos'?['neg',['f','sin',a]]:['/',Nn(1),['^',['f','cos',a],Nn(2)]],Dv(a)]}
+case'd':return Dv(Dv(n[1]))}}
+function sm(n){if(n[0]==='n'||n[0]==='x')return n;if(n[0]==='f')return['f',n[1],sm(n[2])];if(n[0]==='sqrt')return['sqrt',sm(n[1])];
+if(n[0]==='neg'){const a=sm(n[1]);if(a[0]==='n')return['n',a[1].neg()];if(a[0]==='neg')return a[1];return['neg',a]}
+const a=sm(n[1]),b=sm(n[2]),z=x=>x[0]==='n'&&x[1].z(),o=x=>x[0]==='n'&&x[1].n===1&&x[1].d===1,c=x=>x[0]==='n';
+switch(n[0]){case'+':if(z(a))return b;if(z(b))return a;if(c(a)&&c(b))return['n',a[1].add(b[1])];return['+',a,b];
+case'-':if(z(b))return a;if(z(a))return sm(['neg',b]);if(c(a)&&c(b))return['n',a[1].add(b[1].neg())];return['-',a,b];
+case'*':if(z(a)||z(b))return Nn(0);if(o(a))return b;if(o(b))return a;if(c(a)&&c(b))return['n',a[1].mul(b[1])];if(c(b)&&!c(a))return['*',b,a];return['*',a,b];
+case'/':if(z(a))return Nn(0);if(o(b))return a;if(c(a)&&c(b)&&!b[1].z())return['n',a[1].div(b[1])];return['/',a,b];
+case'^':if(o(b))return a;if(z(b))return Nn(1);return['^',a,b]}}
+function pr(n,pp=0){const w=(s,p)=>p<pp?'('+s+')':s;switch(n[0]){
+case'n':{const f=n[1],s=f.d===1?String(Math.abs(f.n)):Math.abs(f.n)+'/'+f.d;return f.n<0?w('-'+s,1):f.d===1?s:w(s,2)}
+case'x':return'x';case'+':return w(pr(n[1],1)+'+'+pr(n[2],1),1);case'-':return w(pr(n[1],1)+'-'+pr(n[2],2),1);
+case'*':return w(pr(n[1],2)+'*'+pr(n[2],2),2);case'/':return w(pr(n[1],2)+'/'+pr(n[2],3),2);
+case'neg':return w('-'+pr(n[1],3),1);case'^':return w(pr(n[1],4)+'^'+pr(n[2],4),4);
+case'sqrt':return'√('+pr(n[1])+')';case'f':return n[1]+'('+pr(n[2])+')'}}
+const dstr=a=>pr(sm(Dv(ast(tok(a)))));
+const pretty=s=>s.replace(/\*/g,'·').replace(/\^\(?(-?\d+)\)?/g,'<sup>$1</sup>').replace(/x/g,mxi('x'));
+function expd(s){for(let g=0;g<20;g++){const m=/(^|[^a-z])d\(/.exec(s);if(!m)return s;const i=m.index+m[1].length,j=cls(s,i+1);s=s.slice(0,i)+'('+dstr(s.slice(i+2,j))+')'+s.slice(j+1)}return s}
+function calls(s){const o=[],re=/(sin|cos|tan)\(/g;let m;while(m=re.exec(s)){const j=cls(s,m.index+3);o.push({i:m.index,j,f:m[1],arg:s.slice(m.index+4,j)});re.lastIndex=j+1}return o}
+const s2=Math.sqrt(2)/2,s3=Math.sqrt(3)/2,t3=1/Math.sqrt(3),r3=Math.sqrt(3);
+const TB={sin:[[0,0,1],[.5,1,6],[s2,1,4],[s3,1,3],[1,1,2],[-.5,-1,6],[-s2,-1,4],[-s3,-1,3],[-1,-1,2]],cos:[[1,0,1],[s3,1,6],[s2,1,4],[.5,1,3],[0,1,2],[-.5,2,3],[-s2,3,4],[-s3,5,6],[-1,1,1]],tan:[[0,0,1],[t3,1,6],[1,1,4],[r3,1,3],[-t3,-1,6],[-1,-1,4],[-r3,-1,3]]};
+const ft=f=>{const n=Math.abs(f.n),num=(n===1?'':n)+'π';return f.d===1?num:'<span class="fr"><span>'+num+'</span><span>'+f.d+'</span></span>'};
+const ftS=f=>f.z()?'0':(f.n<0?'−':'')+ft(f);
+function fxp(pi,c,k){const t=[];if(!pi.z())t.push([pi.n<0,ft(pi)]);if(!c.z())t.push([c.n<0,fm(Math.abs(c.n),0,1,c.d)]);t.push([false,ft(k)+mxi('k')]);return t.map(([n,s],i)=>i?(n?' − ':' + ')+s:(n?'−':'')+s).join('')}
+function trigSolve(s){RAD=null;const dd=/(^|[^a-z])d\(/.test(s),e=expd(s),E=m=>'<div class="err">'+m+'</div>';
+if(dd)S('نشتق بالقواعد: (sin x)′ = cos x ، (cos x)′ = −sin x ، (tan x)′ = 1/cos²x مع قاعدة السلسلة والضرب والقسمة');
+if(!e.includes('=')){if(!dd)throw Error('أضف = لحل المعادلة المثلثية، مثل: 2sin(x)=1');const r=e[0]==='('&&cls(e,0)===e.length-1?e.slice(1,-1):e;return'<div class="r">= '+L(pretty(r))+'</div>'}
+const q=e.split('=');if(q.length!==2||!q[0]||!q[1])throw Error('المعادلة لازم فيها = واحدة');
+const cl=calls(e);if(!cl.length)throw Error('ما في دالة مثلثية بالمعادلة');
+if(cl.some(c=>c.f!==cl[0].f||c.arg!==cl[0].arg))throw Error('بدعم دالة مثلثية واحدة بنفس الزاوية فقط');
+const g=tau=>{let t=e;for(const c of[...cl].reverse())t=t.slice(0,c.i)+'('+tau+')'+t.slice(c.j+1);const w=t.split('='),v=vadd(parseV(tok(w[0])),vneg(parseV(tok(w[1])))),A=trim(v.A);if(hasB(v)||A.length>1||(v.D&&trim(v.D).length>1))throw Error('x لازم تكون جوّا الدالة المثلثية فقط');return A[0]};
+const g0=g(0),al=radd(g(1),rneg(g0));
+if(!isz(radd(g(2),rneg(radd(rmul(rat(new F(2)),al),g0)))))return polyTrig(e,cl);
+if(isz(al))return E(isz(g0)?'المعادلة صحيحة لأي قيمة x':'ما في حل');
+const c=rdiv(rneg(g0),al),cv=c.a.n/c.a.d+c.b.n/c.b.d*Math.sqrt(c.m),f=cl[0].f,av=parseV(tok(cl[0].arg)),AA=trim(av.A);
+if(hasB(av)||AA.length!==2||!AA[0].b.z()||!AA[1].b.z())throw Error('الزاوية لازم تكون خطية مثل 2x+1');
+const a=AA[1].a,b=AA[0].a,ch=R2h(c);
+S('نعزل الدالة المثلثية: '+L(f+'('+fp(AA)+') = '+ch));
+if(f!=='tan'&&Math.abs(cv)>1+1e-12)return E('ما في حل حقيقي: قيمة '+f+' لازم تكون بين −1 و 1');
+const hit=TB[f].find(r=>Math.abs(r[0]-cv)<1e-9),kf=new F(f==='tan'?1:2).div(a.n<0?a.neg():a),cc=b.neg().div(a);let rows;
+S(f==='sin'?'الزاوية u بتحقق: u = θ + 2πk أو u = π − θ + 2πk':f==='cos'?'الزاوية u بتحقق: u = ±θ + 2πk':'الزاوية u بتحقق: u = θ + πk');
+if(hit){const th=new F(hit[1],hit[2]);S('الزاوية الأساسية: '+L(f+'(θ) = '+ch+' ⇒ θ = '+ftS(th)));const fam=[th];
+if(f==='sin'){if(F1.add(th.mul(new F(2)).neg()).div(new F(2)).d!==1)fam.push(F1.add(th.neg()))}else if(f==='cos'){if(th.d!==1)fam.push(th.neg())}
+rows=fam.map(t=>'<div class="r">'+mxi('x')+' = '+fxp(t.div(a),cc,kf)+'</div>')}
+else{const bs=f==='sin'?['arcsin('+ch+')','π − arcsin('+ch+')']:f==='cos'?['arccos('+ch+')','−arccos('+ch+')']:['arctan('+ch+')'];
+const sx=base=>{const pre=b.z()?base:base+(b.n>0?' − ':' + ')+fm(Math.abs(b.n),0,1,b.d),same1=a.n===1&&a.d===1;return L((same1?pre:'('+pre+')/('+fm(a.n,0,1,a.d)+')')+' + '+ft(kf)+mxi('k'))};
+S('القيمة ما هي زاوية معروفة، فبنكتبها بالدالة العكسية');
+rows=bs.map(x=>'<div class="r">'+mxi('x')+' = '+sx(x)+'</div>')}
+S('بما إن u = '+L(fp(AA))+' بنحل لـ x: x = (u − b) / a');S('k عدد صحيح (k ∈ ℤ)');
+return rows.join('')+'<div class="st">k ∈ ℤ</div>'}
+function polyTrig(e,cl){let t=e;for(const c of[...cl].reverse())t=t.slice(0,c.i)+'(x)'+t.slice(c.j+1);
+if(/x/.test(t.replace(/\(x\)/g,'')))throw Error('x لازم تكون جوّا الدالة المثلثية فقط');
+const w=t.split('='),v=vadd(parseV(tok(w[0])),vneg(parseV(tok(w[1])))),A=trim(v.A),f=cl[0].f,arg=cl[0].arg;
+if(hasB(v)||(v.D&&trim(v.D).length>1))throw Error('هالمعادلة المثلثية معقدة أكتر من المدعوم');
+if(A.length===1)return'<div class="err">'+(isz(A[0])?'المعادلة صحيحة لأي قيمة x':'ما في حل')+'</div>';
+S('نفرض t = '+L(f+'('+arg+')')+' فتصير: '+L(fp(A).replace(/>x</g,'>t<')+' = 0')+' (معادلة بـ t)');
+const r=sp(A);r.st.forEach(S);const parts=[],bad=[];
+[...new Map(r.out.filter(o=>o.v!==null).map(o=>[o.h,o])).values()].forEach(o=>{
+if(f!=='tan'&&Math.abs(o.v)>1+1e-9){bad.push(o);return}
+S('القيمة t = '+L(o.h)+' ← نحل '+L(f+'('+arg+') = '+o.h));parts.push(trigSolve(f+'('+arg+')='+o.t))});
+const K='<div class="st">k ∈ ℤ</div>';
+return parts.map(h=>h.replace(K,'')).join('')+(parts.length?K:'<div class="err">ما في حل حقيقي</div>')+bad.map(o=>'<div class="st">t = '+o.h+' مرفوض ('+f+' بين −1 و 1)</div>').join('')}
+const fr2=(n,d)=>d===1?String(n):'<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>',frx=f=>(f.n<0?'−':'')+fr2(Math.abs(f.n),f.d),Mh=h=>'<div class="mth">'+h+'</div>',fz=f=>fm(f.n,0,1,f.d);
+function smartSteps(LV,RV,N){const LA=trim(LV.A),RA=trim(RV.A),dn=N.length-1,c=N.map(r=>r.a);if(dn<1)return;
+S('نبسّط كل طرف'+Mh(fp(LA)+' = '+fp(RA)));
+if(dn===1){const a=c[1],k=c[0].neg(),aR=(RA[1]||Z()).a,bL=(LA[0]||Z()).a,mv=[];
+if(!aR.z())mv.push(fp([Z(),RA[1]]));if(!bL.z())mv.push(fp([LA[0]]));
+if(mv.length)S('ننقل '+L(mv.join(' و '))+' للطرف التاني فتتغير إشارته'+Mh(fp([Z(),rat(a)])+' = '+frx(k)));
+if(!(a.n===1&&a.d===1)){const R=k.div(a);let raw='';if(a.d===1&&k.d===1&&gcd(k.n,a.n)>1)raw=(k.n*a.n<0?'−':'')+fr2(Math.abs(k.n),Math.abs(a.n))+' = ';
+S('نقسم الطرفين على '+L(fz(a))+' (معامل '+mxi('x')+')'+Mh(mxi('x')+' = '+raw+frx(R)))}}
+else if(dn===2){S('ننقل كل الحدود لطرف واحد ونرتّب'+Mh(fp(N)+' = 0'));
+const Lc=c.reduce((m,f)=>lcm(m,f.d),1),I=intScale(c);
+if(Lc>1)S('نضرب الطرفين بـ '+Lc+' لنتخلص من الكسور'+Mh(fp(I.map(n=>rat(new F(n))))+' = 0'));
+const[cc,b,a]=I,D=b*b-4*a*cc,[k,m]=sq(Math.abs(D));
+S('المعاملات: '+L('a = '+sg(a)+' ، b = '+sg(b)+' ، c = '+sg(cc)));
+S('نحسب المميّز Δ = b² − 4ac'+Mh('Δ = ('+sg(b)+')² − 4·('+sg(a)+')·('+sg(cc)+') = '+sg(D)));
+if(D>0){S('Δ موجبة: فيه حلين حقيقيين، نطبّق x = (−b ± √Δ) / 2a'+Mh('x = (−('+sg(b)+') ± √'+D+') / (2·('+sg(a)+'))'));if(m===1)S('√'+D+' = '+k);else if(k>1)S('نبسّط √'+D+' = '+k+'√'+m)}
+else if(D===0)S('Δ = 0: فيه حل واحد مكرّر: x = −b / 2a'+Mh('x = −('+sg(b)+') / (2·('+sg(a)+'))'));
+else S('Δ سالبة: ما في حلول حقيقية، الحلول مركّبة (فيها i)')}
+else S('معادلة من الدرجة '+dn+': منجرّب الجذور النسبية، وكل ما نلاقي جذر منقسم كثير الحدود عليه ونكمل')}
+function numEval(s){if(!/^(?:[0-9.+\-*\/^()√π!]|e|sin|cos|tan|ln|log)*$/.test(s))throw Error('ما قدرت أحسبها، تأكد من الكتابة');
+let t=s.replace(/(\d+)!/g,'fa($1)');if(t.includes('!'))throw Error('المضروب (!) بيشتغل مع الأعداد الصحيحة فقط');
+
+t=t.replace(/e/g,'(E)').replace(/π/g,'(PI)').replace(/√(\d+\.?\d*|\()/g,(m,a)=>a==='('?'sq(':'sq('+a+')').replace(/sin\(/g,'sn(').replace(/cos\(/g,'cs(').replace(/tan\(/g,'tn(').replace(/ln\(/g,'lg(').replace(/log\(/g,'lgt(').replace(/\^/g,'**');
+t=t.replace(/(\d|\))(?=\(|[a-z])/g,'$1*');
+const rd=x=>DEG?x*Math.PI/180:x,fa=n=>{if(n>170)throw Error('الرقم كبير');let r=1;for(let i=2;i<=n;i++)r*=i;return r};let r;
+try{r=new Function('sn','cs','tn','lg','lgt','sq','fa','PI','E','return ('+t+')')(x=>Math.sin(rd(x)),x=>Math.cos(rd(x)),x=>Math.tan(rd(x)),Math.log,Math.log10,Math.sqrt,fa,Math.PI,Math.E)}catch(e){throw Error(e.message.includes('الرقم')?e.message:'ما قدرت أحسبها، تأكد من الكتابة')}
+NR=r;if(isNaN(r))throw Error('غير معرّف (مثل 0/0)');if(!isFinite(r)){S('القسمة على صفر: النتيجة ∞ والإشارة حسب إشارة البسط'+Mh('n/0 = +∞ (n > 0) ، n/0 = −∞ (n < 0) ، 0/0 = ?'));return'<div class="r">= '+(r<0?'−':'')+'∞</div>'}
+S('حساب عددي بال'+(DEG?'درجات':'راديان')+' (النتيجة تقريبية لـ 10 خانات)');
+const rv=Math.abs(r)<1e-12?0:r;return'<div class="r">= '+String(+rv.toPrecision(10))+'</div>'}
+let NR=0;
+const SV={0:'0',30:'1/2',45:'√2/2',60:'√3/2',90:'1',120:'√3/2',135:'√2/2',150:'1/2',180:'0',210:'-1/2',225:'-√2/2',240:'-√3/2',270:'-1',300:'-√3/2',315:'-√2/2',330:'-1/2'};
+const TV={0:'0',30:'√3/3',45:'1',60:'√3',90:'1/0',120:'-√3',135:'-1',150:'-√3/3',180:'0',210:'√3/3',225:'1',240:'√3',270:'1/0',300:'-√3',315:'-1',330:'-√3/3'};
+function exactTrig(s){const cl=calls(s);if(!cl.length)return null;const keep=ST.slice(),st=[];let t=s,und=false;
+for(const c of[...cl].reverse()){numEval(c.arg);const a=NR,dg=DEG?a:a*180/Math.PI,d=Math.round(dg);
+if(Math.abs(dg-d)>1e-7*Math.max(1,Math.abs(dg))){ST=keep;return null}
+const r=((d%360)+360)%360,v=c.f==='sin'?SV[r]:c.f==='cos'?SV[(r+90)%360]:TV[r];if(v===undefined){ST=keep;return null}
+if(v==='1/0')und=true;st.push(L(c.f+'('+c.arg+') = '+(v==='1/0'?'∞':v)));t=t.slice(0,c.i)+'('+v+')'+t.slice(c.j+1)}
+if(/[πe!]|ln|log|sin|cos|tan/.test(t)){ST=keep;return null}
+let h;try{h=solveV0(t)}catch(e){if(e.message!=='القسمة على صفر')throw e;h=numEval(t)}
+if(und){ST=[];S('tan غير معرّفة عند 90° و 270° لأن cos = 0 هناك');S('النهايات عند خط التقارب'+Mh('lim x→90°⁻ tan x = +∞ ، lim x→90°⁺ tan x = −∞'));S('بنكتب النتيجة ∞ والإشارة بتتحدد حسب الاتجاه')}
+ST.unshift('نستخدم قيم الزوايا الخاصة (مضبوطة بدون كسور عشرية): '+st.reverse().join(' ، '));return h}
+function infEq(s){const q=s.split('=');if(q.length!==2)return null;
+for(const[a,b]of[[q[0],q[1]],[q[1],q[0]]]){const m=/^(sin|cos|tan)\(/.exec(a);if(m&&cls(a,3)===a.length-1&&/^[+-]?(?:\d+\.?\d*|\.\d+)\/\(?0\)?$/.test(b))return{f:m[1],arg:a.slice(4,-1)}}return null}
+const fd=v=>Number.isInteger(v)?String(v):String(+v.toPrecision(8));
+let DECM=false;const fm0=fm;fm=function(P,Q,m,D,im){if(DECM&&!im){const v=(P+Q*Math.sqrt(m))/D;return v<0?'−'+fd(-v):fd(v)}return fm0(P,Q,m,D,im)};
+function bidi(t){const W='A-Za-z0-9π√∞±×÷=<>+\\-−·^().,:\\/²³ΔθℤΣ₀-₉\\u2248\\u2208\\uE200-\\uE2FF';
+return t.split(/(\uE100[\s\S]*?\uE101|<div class="mth">[\s\S]*?<\/div>)/).map((p,i)=>{if(i%2)return p;const tg=[];let u=p.replace(/<[^>]+>/g,m=>{tg.push(m);return String.fromCharCode(0xE200+tg.length-1)});
+u=u.replace(new RegExp('['+W+']+(?: +['+W+']+)*','g'),m=>/[A-Za-z0-9π√∞ΔθℤΣ]/.test(m)?'\uE100'+m+'\uE101':m);
+return u.replace(/[\uE200-\uE2FF]/g,c=>tg[c.charCodeAt(0)-0xE200])}).join('')}
+function cstSteps(src,A){if(A.length>1){S('نفك الأقواس وندمج الحدود المتشابهة ونرتّب حسب درجة x');return}
+let any=false;for(const m of src.matchAll(/√(\d+)/g)){const n=+m[1],[k,r]=sq(n);if(r===1){any=true;S('نحسب الجذر'+Mh('√'+n+' = '+k))}else if(k>1){any=true;S('نبسّط الجذر بإخراج المربّع الكامل'+Mh('√'+n+' = √('+k*k+'·'+r+') = '+k+'√'+r))}}
+if(!any)S('نحسب بالترتيب: الأقواس، ثم الأسس، ثم × ÷، ثم + −')}
+function numRoots(c){const n=c.length-1,a=c.map(f=>f.n/f.d),p=a.map(x=>x/a[n]),R=1+Math.max(...p.slice(0,n).map(Math.abs)),z=[];
+for(let i=0;i<n;i++){const g=2*Math.PI*i/n+.4;z.push([R*Math.cos(g),R*Math.sin(g)])}
+const cm=(x,y)=>[x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0]],cd=(x,y)=>{const d=y[0]*y[0]+y[1]*y[1];return[(x[0]*y[0]+x[1]*y[1])/d,(x[1]*y[0]-x[0]*y[1])/d]};
+for(let it=0;it<800;it++){let mx=0;for(let i=0;i<n;i++){let v=[1,0];for(let k=n-1;k>=0;k--){v=cm(v,z[i]);v[0]+=p[k]}
+let d=[1,0];for(let j=0;j<n;j++)if(j!==i)d=cm(d,[z[i][0]-z[j][0],z[i][1]-z[j][1]]);
+const q=cd(v,d);z[i]=[z[i][0]-q[0],z[i][1]-q[1]];mx=Math.max(mx,Math.abs(q[0])+Math.abs(q[1]))}if(mx<1e-14)break}return z}
+let HS=[];try{HS=JSON.parse(localStorage.getItem('hs')||'[]')}catch(e){}
+const svH=()=>{try{localStorage.setItem('hs',JSON.stringify(HS))}catch(e){}};
+function addH(q){q=q.trim();if(!q)return;const o=HS.find(h=>h.q===q);HS=HS.filter(h=>h.q!==q);HS.unshift({q,f:o?o.f:0});HS=HS.slice(0,60);svH()}
+function rh(){const b=$('hist');b.textContent='';const A=[...HS.filter(h=>h.f),...HS.filter(h=>!h.f)];
+if(!A.length){b.textContent='ما في عمليات محفوظة بعد';return}
+A.forEach(h=>{const r=document.createElement('div'),q=document.createElement('span'),f=document.createElement('button');r.className='hi';q.className='q';q.textContent=h.q;f.className='fv';f.textContent=h.f?'★':'☆';f.setAttribute('aria-label','مفضلة');
+f.onclick=e=>{e.stopPropagation();h.f=h.f?0:1;svH();rh()};r.onclick=()=>{inp.value=h.q;show()};r.append(q,f);b.appendChild(r)});
+const c=document.createElement('button');c.className='bd2';c.textContent='مسح غير المفضّلة';c.onclick=()=>{HS=HS.filter(h=>h.f);svH();rh()};b.appendChild(c)}
+function setDeg(){DEG=!DEG;const k=document.querySelector('[data-v=R]');if(k)k.textContent=DEG?'Deg':'Rad';const b=$('dm');b.textContent=DEG?'درجات Deg':'راديان Rad';b.classList.toggle('on',DEG);if(inp.value.trim())show()}
+const tj=t=>t.length?t.map(([n,s],i)=>i?(n?' − ':' + ')+s:(n?'−':'')+s).join(''):'0',ab=c=>c.n<0?c.neg():c,cf1=c=>Math.abs(c.n)===c.d?'':fz(ab(c));
+const fxy=(a,b)=>tj([[a,'x'],[b,'y']].filter(([c])=>!c.z()).map(([c,v])=>[c.n<0,cf1(c)+mxi(v)])),fe=(a,b,k)=>fxy(a,b)+' = '+fz(k),
+lin1=(m,c,w)=>tj([m.z()?null:[m.n<0,cf1(m)+mxi(w)],c.z()?null:[c.n<0,fz(ab(c))]].filter(Boolean));
+function subSteps(a1,b1,k1,a2,b2,k2,X,Y){const one=c=>c.n!==0&&Math.abs(c.n)===c.d,E=[[a1,b1,k1],[a2,b2,k2]],O=[[0,'y'],[0,'x'],[1,'y'],[1,'x']],cf=(e,v)=>E[e][v==='x'?0:1];
+const[ei,v]=O.find(([e,v])=>one(cf(e,v)))||O.find(([e,v])=>!cf(e,v).z()),w=v==='x'?'y':'x',[ia,ib,ik]=E[ei],[ja,jb,jk]=E[1-ei];
+const cv=v==='x'?ia:ib,cw=v==='x'?ib:ia,m=cw.neg().div(cv),c=ik.div(cv),ex=lin1(m,c,w);
+S('من المعادلة ('+(ei+1)+') نعزل '+L(mxi(v))+Mh(fe(ia,ib,ik))+Mh(mxi(v)+' = '+ex));
+const dj=v==='x'?ja:jb,ew=v==='x'?jb:ja,tv=dj.z()?null:[dj.n<0,cf1(dj)+'('+ex+')'],tw=ew.z()?null:[ew.n<0,cf1(ew)+mxi(w)];
+S('نعوّض '+L(mxi(v))+' في المعادلة ('+(2-ei)+')'+Mh(tj((v==='y'?[tw,tv]:[tv,tw]).filter(Boolean))+' = '+fz(jk)));
+const A=ew.add(dj.mul(m)),cc=dj.mul(c),K=jk.add(cc.neg()),W=K.div(A),val=v==='x'?X:Y;
+S('نفك الأقواس ونجمع الحدود المتشابهة'+Mh(lin1(A,cc,w)+' = '+fz(jk)));
+if(!cc.z())S('ننقل الحد الثابت للطرف التاني فتتغير إشارته'+Mh(lin1(A,F0,w)+' = '+fz(K)));
+if(!(A.n===1&&A.d===1))S('نقسم الطرفين على '+L(fz(A))+Mh(mxi(w)+' = '+frx(W)));
+const sub=(m.z()?'':(m.n<0?'−':'')+(Math.abs(m.n)===m.d?'':fz(ab(m))+'·')+'('+frx(W)+')')+(c.z()?'':(m.z()?(c.n<0?'−':''):(c.n<0?' − ':' + '))+fz(ab(c)));
+S('نعوّض قيمة '+L(mxi(w))+' في '+L(mxi(v)+' = '+ex)+Mh(mxi(v)+' = '+sub+' = '+frx(val)));
+S('الحل'+Mh(mxi('x')+' = '+frx(X)+'  ،  '+mxi('y')+' = '+frx(Y)))}
+const solveV0=solveV;solveV=function(src){const s=norm(src),fx=FX;let h;if(/[πe!]|ln|log|sin|cos|tan/.test(s)&&!/[xy;=]/.test(s)){ST=[];if(fx)S(fx);h=(/sin|cos|tan/.test(s)&&exactTrig(s))||numEval(s)}else if(/[πe!]|ln|log/.test(s)){throw Error('π وe وln وlog والمضروب (!) بتنحسب عددياً بدون x، مثل: 2π أو ln(5)')}else if(/sin|cos|tan/.test(s)){ST=[];if(fx)S(fx);const ie=infEq(s);if(!ie)h=trigSolve(s);else if(ie.f==='tan'){S('tan(u) = ∞ معناها إن u عند خط التقارب، أي cos(u) = 0');h=trigSolve('cos('+ie.arg+')=0')}else h='<div class="err">ما في حل حقيقي: '+ie.f+' قيمتها بين −1 و 1 وما بتصل ∞</div>'}else{try{h=solveV0(s)}catch(e){if(e.message==='القسمة على صفر'&&!/[xy;=]/.test(s)){ST=[];h=numEval(s)}else throw e}if(fx)ST.unshift(fx)}return h};
+const $=id=>document.getElementById(id),inp=$('in'),res=$('res');
+let last='',DEG=false;const clearAll=()=>{draw(hint);document.body.classList.remove('ex')};
+const dg=s=>s.replace(/\uE100/g,'<span dir="ltr">').replace(/\uE101/g,'</span>');
+const draw=h=>{last=h;res.innerHTML=dg(h)};
+function show(){document.body.classList.remove('hs');try{const h=solveV(inp.value);draw(h+(ST.length?'<div class="exp"><div class="st"><b>طريقة الحل</b></div>'+ST.map((t,i)=>'<div class="sp"><span class="no">'+(i+1)+'</span><div>'+bidi(t)+'</div></div>').join('')+'</div>':''));if(!/class="err"/.test(h))addH(inp.value)}catch(e){draw('<div class="err">'+(/[\u0600-\u06FF]/.test(e.message)?e.message:'ما قدرت أفهم المعادلة، تأكد من الكتابة وجرّب مثال: 2x+3=7')+'</div>')}}
+function ins(v){const s=inp.selectionStart??inp.value.length,e=inp.selectionEnd??s,x=inp.value;let n=s;
+if(v==='C'){inp.value='';draw(hint);return}
+if(v==='B'){if(s!==e){inp.value=x.slice(0,s)+x.slice(e);n=s}else if(s>0){inp.value=x.slice(0,s-1)+x.slice(e);n=s-1}}
+else if(v==='R'){setDeg();return}
+else if(v==='±'){const pre=x.slice(0,s),m=/(\(-)?(\d+\.?\d*|\.\d+|[xy])(\))?$/.exec(pre);if(m&&m[1]&&m[3]){inp.value=pre.slice(0,m.index)+m[2]+x.slice(s);n=m.index+m[2].length}else if(m){inp.value=pre.slice(0,m.index)+'(-'+m[2]+')'+x.slice(s);n=m.index+m[2].length+3}else{inp.value=pre+'(-'+x.slice(s);n=s+2}}
+else if(v==='S'){show();return}
+else if(v==='E'){if(inp.value.trim()){show();document.body.classList.toggle('ex')}return}
+else{inp.value=x.slice(0,s)+v+x.slice(e);n=s+v.length}
+inp.setSelectionRange(n,n);if(!inp.value.trim())clearAll()}
+const hint='<div class="err">اكتب معادلتك ثم اضغط «حل»</div>';
+const K=[['⌫','B','op'],['(','(','op'],[')',')','op'],['÷','/','op'],['x','x','op vx'],['y','y','op vx'],['^','^','op'],['√','√','op'],['7'],['8'],['9'],['×','×','op'],['4'],['5'],['6'],['−','-','op'],['1'],['2'],['3'],['+','+','op'],['0'],['.'],['=','=','op'],['حل','S','go']];
+const KF=[['sin','sin(','op'],['cos','cos(','op'],['tan','tan(','op'],['d/dx','d(','op'],['؛',';','op'],['شرح','E','op']];
+const mk=(arr,box)=>arr.forEach(([l,v=l,c=''])=>{const b=document.createElement('button');b.className='k '+c;b.textContent=l;b.dataset.v=v;b.onpointerdown=e=>{e.preventDefault();ins(v);if(v==='B'){let t=setTimeout(()=>{t=setInterval(()=>ins('B'),35)},350);const st=()=>{clearTimeout(t);clearInterval(t);['pointerup','pointerleave','pointercancel'].forEach(n=>b.removeEventListener(n,st))};['pointerup','pointerleave','pointercancel'].forEach(n=>b.addEventListener(n,st))}};box.appendChild(b)});mk([['7'],['8'],['9'],['4'],['5'],['6'],['1'],['2'],['3'],['±'],['0'],['.']],$('np'));
+mk([['⌫','B','op'],['÷','/'],['×','×'],['−','-'],['+','+']],$('op'));
+mk([['sin','sin(','sm'],['cos','cos(','sm'],['tan','tan(','sm'],['ln','ln(','sm'],['log','log(','sm'],['π','π','sm'],['e','e','sm'],['x²','^2','sm'],['^','^','sm'],['√','√','sm'],['1/x','1/(','sm'],['!','!','sm'],['%','%','sm'],['Rad','R','sm'],['x','x','sm vx'],['y','y','sm vx'],['(','(','sm'],[')',')','sm'],['=','=','sm'],['d/dx','d(','sm'],['؛',';','sm sys']],$('fn'));
+mk([['شرح الحل','E','ex'],['حل','S','go']],$('bt'));
+document.querySelector('.app').onmousedown=e=>{if(e.target.closest('.k'))e.preventDefault()};
+
+inp.onkeydown=e=>{if(e.key==='Enter')show()};inp.oninput=()=>{if(!inp.value.trim())clearAll()};
+document.querySelector('.app').addEventListener('pointerdown',e=>{const b=e.target.closest('.k');if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement('span'),d=Math.max(r.width,r.height)*1.6;s.className='rp';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';b.appendChild(s);setTimeout(()=>s.remove(),600);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}});
+const TH=[['white','أبيض','#fff'],['black','أسود','#14161c'],['sky','سماوي','linear-gradient(#bfe8ff,#4aa8ff)'],['purple','بنفسجي','linear-gradient(#ff63d3,#5a2a9c)'],['mint','نعناعي','linear-gradient(#7dffc3,#1d7a5d)'],['rose','وردي','linear-gradient(#ffd0a8,#ff6f91)']];
+const sw=document.querySelector('.sw');
+function th(n){document.documentElement.dataset.t=n;try{localStorage.setItem('t',n)}catch(e){}[...sw.children].forEach(b=>b.classList.toggle('on',b.dataset.n===n))}
+TH.forEach(([n,l,bg])=>{const b=document.createElement('button');b.dataset.n=n;b.title=l;b.setAttribute('aria-label',l);b.style.background=bg;b.onclick=()=>th(n);sw.appendChild(b)});
+let sv;try{sv=localStorage.getItem('t')}catch(e){}
+th(sv||(matchMedia('(prefers-color-scheme:dark)').matches?'black':'white'));
+$('dm').onclick=setDeg;$('hb').onclick=()=>{document.body.classList.toggle('hs');rh()};
+$('fm2').onclick=()=>{DECM=!DECM;$('fm2').textContent=DECM?'عشري':'كسر';$('fm2').classList.toggle('on',DECM);if(inp.value.trim())show()};
+draw(hint);
+</script></body></html>
