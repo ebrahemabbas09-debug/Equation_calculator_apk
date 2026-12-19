@@ -52,30 +52,30 @@ jobs:
           fi
           if [ ! -f app/build.gradle ]; then
             cat << 'EOF' > app/build.gradle
-            plugins {
-                id 'com.android.application'
-            }
-            android {
-                namespace 'com.equationcalc.app'
-                compileSdk 34
-                defaultConfig {
-                    applicationId "com.equationcalc.app"
-                    minSdk 21
-                    targetSdk 34
-                    versionCode 1
-                    versionName "1.0"
-                }
-                buildTypes {
-                    release {
-                        minifyEnabled false
-                    }
-                }
-                compileOptions {
-                    sourceCompatibility JavaVersion.VERSION_17
-                    targetCompatibility JavaVersion.VERSION_17
-                }
-            }
-            EOF
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'com.equationcalc.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.equationcalc.app"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+EOF
           fi
 
       - name: Build Debug APK
