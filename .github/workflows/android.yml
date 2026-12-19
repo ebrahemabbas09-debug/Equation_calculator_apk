@@ -23,13 +23,23 @@ jobs:
 
       - name: Prepare Android layout
         run: |
-          mkdir -p app/src/main/java/com/equationcalc/app app/src/main/assets
-          [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/AndroidManifest.xml || true
-          [ -f MainActivity.java ] && mv MainActivity.java app/src/main/java/com/equationcalc/app/MainActivity.java || true
-          [ -f assets/index.html ] && mv assets/index.html app/src/main/assets/index.html || true
-          [ -f index.html ] && mv index.html app/src/main/assets/index.html || true
+          BASE_DIR="."
+          [ -d "Equation_calculator_apk" ] && BASE_DIR="Equation_calculator_apk"
+
+          mkdir -p "$BASE_DIR/app/src/main/java/com/equationcalc/app" "$BASE_DIR/app/src/main/assets"
+          [ -f "$BASE_DIR/AndroidManifest.xml" ] && mv "$BASE_DIR/AndroidManifest.xml" "$BASE_DIR/app/src/main/AndroidManifest.xml" || true
+          [ -f "$BASE_DIR/MainActivity.java" ] && mv "$BASE_DIR/MainActivity.java" "$BASE_DIR/app/src/main/java/com/equationcalc/app/MainActivity.java" || true
+          [ -f "$BASE_DIR/assets/index.html" ] && mv "$BASE_DIR/assets/index.html" "$BASE_DIR/app/src/main/assets/index.html" || true
+          [ -f "$BASE_DIR/index.html" ] && mv "$BASE_DIR/index.html" "$BASE_DIR/app/src/main/assets/index.html" || true
+
+          if [ -f "$BASE_DIR/build.gradle" ] && [ ! -f "$BASE_DIR/app/build.gradle" ]; then
+            mv "$BASE_DIR/build.gradle" "$BASE_DIR/app/build.gradle"
+          fi
+          echo "include ':app'" > "$BASE_DIR/settings.gradle"
+          echo "BASE_DIR=$BASE_DIR" >> "$GITHUB_ENV"
 
       - name: Build debug APK
+        working-directory: ${{ env.BASE_DIR }}
         run: |
           if [ ! -f "./gradlew" ]; then
             gradle wrapper --gradle-version 8.7
