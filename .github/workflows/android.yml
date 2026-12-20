@@ -21,54 +21,116 @@ jobs:
         with:
           gradle-version: 8.7
 
-      - name: Prepare Android layout
+      - name: Create Android project
         run: |
-          BASE_DIR="."
-          [ -d "Equation_calculator_apk" ] && BASE_DIR="Equation_calculator_apk"
+          set -e
+          mkdir -p proj/app/src/main/java/com/equationcalc/app proj/app/src/main/assets proj/app/src/main/res/values proj/app/src/main/res/drawable-nodpi
+          cp index.html proj/app/src/main/assets/index.html
+          cp icon-512.png proj/app/src/main/res/drawable-nodpi/ic_launcher.png
+          cd proj
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "EquationCalculator"
+          include ':app'
+          EOF
+          echo "plugins { id 'com.android.application' version '8.5.2' apply false }" > build.gradle
+          printf 'org.gradle.jvmargs=-Xmx2048m\nandroid.nonTransitiveRClass=true\n' > gradle.properties
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.equationcalc.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.equationcalc.app'
+                  minSdk 21
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_1_8
+                  targetCompatibility JavaVersion.VERSION_1_8
+              }
+          }
+          EOF
+          cat > app/src/main/res/values/strings.xml <<'EOF'
+          <resources><string name="app_name">حاسبة المعادلات</string></resources>
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.VIBRATE"/>
+              <application
+                  android:label="@string/app_name"
+                  android:icon="@drawable/ic_launcher"
+                  android:roundIcon="@drawable/ic_launcher"
+                  android:supportsRtl="true"
+                  android:allowBackup="true"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > app/src/main/java/com/equationcalc/app/MainActivity.java <<'EOF'
+          package com.equationcalc.app;
 
-          mkdir -p "$BASE_DIR/app/src/main/java/com/equationcalc/app" "$BASE_DIR/app/src/main/assets"
-          [ -f "$BASE_DIR/AndroidManifest.xml" ] && mv "$BASE_DIR/AndroidManifest.xml" "$BASE_DIR/app/src/main/AndroidManifest.xml" || true
-          [ -f "$BASE_DIR/MainActivity.java" ] && mv "$BASE_DIR/MainActivity.java" "$BASE_DIR/app/src/main/java/com/equationcalc/app/MainActivity.java" || true
-          [ -f "$BASE_DIR/assets/index.html" ] && mv "$BASE_DIR/assets/index.html" "$BASE_DIR/app/src/main/assets/index.html" || true
-          [ -f "$BASE_DIR/index.html" ] && mv "$BASE_DIR/index.html" "$BASE_DIR/app/src/main/assets/index.html" || true
+          import android.app.Activity;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
 
-          if [ -f "$BASE_DIR/build.gradle" ] && [ ! -f "$BASE_DIR/app/build.gradle" ]; then
-            mv "$BASE_DIR/build.gradle" "$BASE_DIR/app/build.gradle"
-          fi
+          public class MainActivity extends Activity {
+              private WebView web;
 
-          ICON_SRC=""
-          [ -f "$BASE_DIR/icon-512 (1).png" ] && ICON_SRC="$BASE_DIR/icon-512 (1).png"
-          [ -z "$ICON_SRC" ] && [ -f "$BASE_DIR/icon-512.png" ] && ICON_SRC="$BASE_DIR/icon-512.png"
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  int navy = Color.parseColor("#0B1A35");
+                  getWindow().setStatusBarColor(navy);
+                  getWindow().setNavigationBarColor(navy);
+                  web = new WebView(this);
+                  web.setBackgroundColor(navy);
+                  web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                  setContentView(web);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setAllowFileAccess(true);
+                  s.setTextZoom(100);
+                  s.setSupportZoom(false);
+                  s.setBuiltInZoomControls(false);
+                  web.setWebViewClient(new WebViewClient());
+                  if (state == null) web.loadUrl("file:///android_asset/index.html");
+                  else web.restoreState(state);
+              }
 
-          if [ -n "$ICON_SRC" ]; then
-            rm -rf "$BASE_DIR/app/src/main/res/mipmap-anydpi"*
+              @Override
+              protected void onSaveInstanceState(Bundle out) {
+                  super.onSaveInstanceState(out);
+                  web.saveState(out);
+              }
+          }
+          EOF
 
-            ICON_NAME=$(grep -oE 'android:icon="@mipmap/[^"]+"' "$BASE_DIR/app/src/main/AndroidManifest.xml" | sed -E 's/.*@mipmap\/([^"]+).*/\1/' | head -n1)
-            ROUND_NAME=$(grep -oE 'android:roundIcon="@mipmap/[^"]+"' "$BASE_DIR/app/src/main/AndroidManifest.xml" | sed -E 's/.*@mipmap\/([^"]+).*/\1/' | head -n1)
-            [ -z "$ICON_NAME" ] && ICON_NAME="ic_launcher"
-            [ -z "$ROUND_NAME" ] && ROUND_NAME="ic_launcher_round"
-
-            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-              mkdir -p "$BASE_DIR/app/src/main/res/mipmap-$d"
-              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/ic_launcher.png"
-              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/ic_launcher_round.png"
-              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/${ICON_NAME}.png"
-              cp "$ICON_SRC" "$BASE_DIR/app/src/main/res/mipmap-$d/${ROUND_NAME}.png"
-            done
-          fi
-          
-          
       - name: Build debug APK
-        working-directory: ${{ env.BASE_DIR }}
-        run: |
-          if [ ! -f "./gradlew" ]; then
-            gradle wrapper --gradle-version 8.7
-          fi
-          chmod +x ./gradlew
-          ./gradlew assembleDebug --stacktrace
+        working-directory: proj
+        run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: equation-calculator-apk
-          path: "**/*.apk"
+          path: proj/app/build/outputs/apk/debug/app-debug.apk
           
